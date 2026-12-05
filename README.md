@@ -22,4 +22,17 @@ Built for ETHGlobal Agentic Markets: *Best Agentic App on Bitcoin with Tachi*.
 cp .env.example .env   # fill in keys (never commit .env)
 ```
 
+### Contracts
+
+Requires Node 22+. On Windows, run these from WSL (Ubuntu): Hardhat's native engine can be blocked by Windows Application Control.
+
+```bash
+cd contracts
+npm install
+npm run compile
+npm test
+```
+
+Tachi's daemon uses its own transaction format rather than `eth_*` JSON-RPC, so Hardhat is used to compile and test locally, and deployment to Tachi Signet goes through scripts built on `@tachibtc/tachi-sdk-ts`.
+
 More setup steps will be added at each milestone.
