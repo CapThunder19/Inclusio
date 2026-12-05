@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "scripts": {
     "compile": "hardhat compile",
-    "test": "hardhat test"
+    "test": "hardhat test",
+    "probe:sha256": "tsx scripts/probe-sha256.ts"
   },
   "type": "module",
   "private": true,
@@ -12,6 +13,7 @@
     "@types/node": "^26.6.11",
     "dotenv": "^18.0.10",
     "hardhat": "^3.24.0",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "viem": "^2.58.10"
   },

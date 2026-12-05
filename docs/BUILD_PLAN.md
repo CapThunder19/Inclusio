@@ -123,9 +123,10 @@ x402 flow: `GET /quote` → `402` with {amount, token, payTo, nonce}. The buyer 
 ## 6. Milestones and checkpoints (each checkpoint = commit + push)
 
 ### Phase 0: Setup and go/no-go
-- [ ] CP0.1 Repo scaffold (folders, .gitignore, README stub)
-- [ ] CP0.2 Hardhat project + Tachi Signet network config; deploy a `Counter` to confirm the toolchain
-- [ ] CP0.3 **SHA-256 probe**: deploy `Sha256Probe`, call `sha256` on Tachi Signet, measure gas. **Go/no-go:** if it's missing or too expensive, switch to signed-relayer mode (documented)
+- [x] CP0.1 Repo scaffold (folders, .gitignore, README stub)
+- [x] CP0.2 Hardhat project (compile + local tests, run from WSL on Windows); `Counter` toolchain check
+- [x] CP0.3 **SHA-256 probe**: read-only deploy simulation of `Sha256Probe` on Tachi Signet. **Result: GO.** The genesis header hashes to the correct block hash; one double-SHA256 of a header costs ~1,076 gas (`npm run probe:sha256`)
+- [ ] CP0.3b Deploy helper (`scripts/lib/tachi.ts`): VTXO selection, build/sign/send, receipts; first real deploy of `Counter` to Signet (needs a funded key)
 - [ ] CP0.4 Bitcoin regtest running; script to mine blocks and fetch headers and proofs
 
 ### Phase 1: Bitcoin truth layer
