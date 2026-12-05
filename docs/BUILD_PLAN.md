@@ -36,7 +36,7 @@ Target: ETHGlobal Agentic Markets, **Best Agentic App on Bitcoin with Tachi**
 
 | Layer | Choice |
 |---|---|
-| Contracts | Solidity ^0.8.24, Foundry, `evm_version = "cancun"`, ≤ 1,000,000 gas per tx |
+| Contracts | Solidity ^0.8.24, Hardhat 3 (viem toolbox, TypeScript + Solidity tests), `evmVersion: "cancun"`, ≤ 1,000,000 gas per tx |
 | Chain | Tachi Signet: RPC `https://rpc-signet.tachibtc.com`, chain id `0x54434849`, explorer `https://signet.tachibtcscan.com` |
 | Bitcoin | Bitcoin Core regtest (Docker or native `bitcoind`) for demo blocks; real mainnet headers for the "wow" verification |
 | Agents | Node 24 + TypeScript, `viem`, `@tachibtc/tachi-sdk-ts`, Express (x402 endpoints) |
@@ -49,16 +49,16 @@ Target: ETHGlobal Agentic Markets, **Best Agentic App on Bitcoin with Tachi**
 ## 3. Repo layout
 
 ```
-contracts/        Foundry project
-  src/BtcRelay.sol          header store, PoW + chain-work check, height tracking
-  src/lib/BtcTx.sol         parse tx, txid, outpoints, coinbase tag, merkle verify
-  src/InclusionEscrow.sol   Bounty: post / claim (proof) / refund (deadline)
-  src/CoverPool.sol         Cover: quote-accept / underwrite / claim / void-by-spend-proof
-  src/SpendGuard.sol        per-agent limits: max per tx, daily budget, allowed miners
-  src/AgentRegistry.sol     ERC-8004 subset: register, capability, reputation
-  src/TestSats.sol          tSATS ERC-20 (faucet mint for demo)
-  test/                     unit + fuzz tests
-  script/                   deploy scripts → deployments/signet.json
+contracts/        Hardhat 3 project
+  contracts/BtcRelay.sol          header store, PoW + chain-work check, height tracking
+  contracts/lib/BtcTx.sol         parse tx, txid, outpoints, coinbase tag, merkle verify
+  contracts/InclusionEscrow.sol   Bounty: post / claim (proof) / refund (deadline)
+  contracts/CoverPool.sol         Cover: quote-accept / underwrite / claim / void-by-spend-proof
+  contracts/SpendGuard.sol        per-agent limits: max per tx, daily budget, allowed miners
+  contracts/AgentRegistry.sol     ERC-8004 subset: register, capability, reputation
+  contracts/TestSats.sol          tSATS ERC-20 (faucet mint for demo)
+  test/                           TypeScript (node:test + viem) and Solidity tests
+  scripts/                        deploy scripts → deployments/signet.json
 agents/
   src/shared/               chain client, bitcoin rpc, proof builder, x402 helpers
   src/buyer.ts              watches deadline + mempool, buys Cover or posts Bounty
@@ -124,7 +124,7 @@ x402 flow: `GET /quote` → `402` with {amount, token, payTo, nonce}. The buyer 
 
 ### Phase 0: Setup and go/no-go
 - [ ] CP0.1 Repo scaffold (folders, .gitignore, README stub)
-- [ ] CP0.2 Foundry project + Tachi Signet config; deploy a `Counter` to confirm the toolchain
+- [ ] CP0.2 Hardhat project + Tachi Signet network config; deploy a `Counter` to confirm the toolchain
 - [ ] CP0.3 **SHA-256 probe**: deploy `Sha256Probe`, call `sha256` on Tachi Signet, measure gas. **Go/no-go:** if it's missing or too expensive, switch to signed-relayer mode (documented)
 - [ ] CP0.4 Bitcoin regtest running; script to mine blocks and fetch headers and proofs
 
