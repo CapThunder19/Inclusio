@@ -10,7 +10,8 @@ export default defineConfig({
     version: "0.8.28",
     settings: {
       evmVersion: "cancun",
-      optimizer: { enabled: true, runs: 200 },
+      optimizer: { enabled: true, runs: 1 },
+      viaIR: true,
     },
   },
 });

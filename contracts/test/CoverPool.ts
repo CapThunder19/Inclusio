@@ -79,23 +79,23 @@ describe("CoverPool", async () => {
       primaryType: "Quote",
       message: q,
     });
-    await viem.assertions.revertWithCustomError(pool.write.buy([q, forged], { account: buyer.account }), pool, "BadSignature");
+    await viem.assertions.revertWithCustomError(pool.write.buy([q, forged], { account: buyer.account }), m.coverLogic, "BadSignature");
   });
 
   it("rejects a reused quote nonce", async () => {
     const { q, signature } = await quote("reuse");
     await pool.write.buy([q, signature], { account: buyer.account });
-    await viem.assertions.revertWithCustomError(pool.write.buy([q, signature], { account: buyer.account }), pool, "NonceUsed");
+    await viem.assertions.revertWithCustomError(pool.write.buy([q, signature], { account: buyer.account }), m.coverLogic, "NonceUsed");
   });
 
   it("rejects an expired quote", async () => {
     const { q, signature } = await quote("expired", { expiresAt: 1n });
-    await viem.assertions.revertWithCustomError(pool.write.buy([q, signature], { account: buyer.account }), pool, "QuoteExpired");
+    await viem.assertions.revertWithCustomError(pool.write.buy([q, signature], { account: buyer.account }), m.coverLogic, "QuoteExpired");
   });
 
   it("rejects a buyer that is not named in the quote", async () => {
     const { q, signature } = await quote("not-buyer");
-    await viem.assertions.revertWithCustomError(pool.write.buy([q, signature], { account: relayer.account }), pool, "NotBuyer");
+    await viem.assertions.revertWithCustomError(pool.write.buy([q, signature], { account: relayer.account }), m.coverLogic, "NotBuyer");
   });
 
   it("rejects cover beyond the underwriter's exposure cap", async () => {
@@ -153,12 +153,12 @@ describe("CoverPool", async () => {
       const uwId = await f.registry.read.agentIdOf([f.wallets.underwriter.account.address]);
       assert.equal((await f.registry.read.getAgent([uwId])).successes, 1);
 
-      await f.viem.assertions.revertWithCustomError(f.pool.write.claim([id]), f.pool, "NotActive");
+      await f.viem.assertions.revertWithCustomError(f.pool.write.claim([id]), f.coverSettlement, "NotActive");
     });
 
     it("pays the buyer when the coins did not move in time", async () => {
       const { id, q } = await buyCover("claim");
-      await f.viem.assertions.revertWithCustomError(f.pool.write.claim([id]), f.pool, "TooEarlyToClaim");
+      await f.viem.assertions.revertWithCustomError(f.pool.write.claim([id]), f.coverSettlement, "TooEarlyToClaim");
 
       // deadline + minConfirmations (2) + claimWindow (1)
       const tip = await f.relay.read.tipHeight();
@@ -180,7 +180,7 @@ describe("CoverPool", async () => {
       await f.mineEmpty(1);
       await f.viem.assertions.revertWithCustomError(
         f.pool.write.fulfill([id, spend, block.height, block.txProofs[0], 1n]),
-        f.pool,
+        f.verifier,
         "WrongTransaction",
       );
     });

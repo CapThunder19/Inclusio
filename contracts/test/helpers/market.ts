@@ -1,5 +1,5 @@
 import { network } from "hardhat";
-import { bytesToHex, hashLE, merkleProof, sha256d, type Hex } from "../../scripts/lib/btc.js";
+import { bytesToHex, hashLE, merkleProof, parseHeader, sha256d, type Hex } from "../../scripts/lib/btc.js";
 import { buildCoinbase, concatHeaders, mineChain, mineHeader, type MinedHeader } from "./regtest.js";
 
 export const MIN_CONF = 2n;
@@ -32,12 +32,20 @@ export async function deployMarket() {
   const genesis = mineChain(bytesToHex(Buffer.alloc(32)), 1, 1_700_000_000)[0];
 
   const token = await viem.deployContract("TestSats", [admin.account.address]);
-  const relay = await viem.deployContract("BtcRelay", [REGTEST, genesis.header, 0n, 1n, 0]);
+  const relay = await deployRegtestRelay(viem, genesis.header);
+  const verifier = await viem.deployContract("BtcTxVerifier", [relay.address]);
   const guard = await viem.deployContract("SpendGuard", [admin.account.address]);
   const registry = await viem.deployContract("AgentRegistry", [admin.account.address]);
-  const common = [token.address, relay.address, guard.address, registry.address, MIN_CONF, CLAIM_WINDOW] as const;
-  const escrow = await viem.deployContract("InclusionEscrow", [...common]);
-  const pool = await viem.deployContract("CoverPool", [...common]);
+  const common = [token.address, verifier.address, guard.address, registry.address, MIN_CONF, CLAIM_WINDOW] as const;
+  const escrowLogic = await viem.deployContract("EscrowLogic");
+  const coverLogic = await viem.deployContract("CoverLogic");
+  const coverSettlement = await viem.deployContract("CoverSettlement");
+  const escrow = await viem.deployContract("InclusionEscrow", [...common], {
+    libraries: { EscrowLogic: escrowLogic.address },
+  });
+  const pool = await viem.deployContract("CoverPool", [...common], {
+    libraries: { CoverLogic: coverLogic.address, CoverSettlement: coverSettlement.address },
+  });
 
   for (const c of [escrow.address, pool.address]) {
     await guard.write.setConsumer([c, true]);
@@ -63,8 +71,8 @@ export async function deployMarket() {
     await token.write.approve([pool.address, 2n ** 255n], { account: w.account });
   }
 
-  await registry.write.register(["btc-inclusion", "http://miner.local", ""], { account: miner.account });
-  await registry.write.register(["confirmation-cover", "http://underwriter.local", ""], {
+  await registry.write.register(["btc-inclusion", "http://miner.local"], { account: miner.account });
+  await registry.write.register(["confirmation-cover", "http://underwriter.local"], {
     account: underwriter.account,
   });
 
@@ -109,6 +117,10 @@ export async function deployMarket() {
     wallets: { admin, buyer, buyerOwner, miner, rogueMiner, underwriter, underwriterOwner, relayer },
     token,
     relay,
+    verifier,
+    escrowLogic,
+    coverLogic,
+    coverSettlement,
     guard,
     registry,
     escrow,
@@ -116,6 +128,13 @@ export async function deployMarket() {
     mineBlock,
     mineEmpty,
   };
+}
+
+/** Regtest relay whose checkpoint is `header` at height 0. */
+export async function deployRegtestRelay(viem: Awaited<ReturnType<typeof network.create>>["viem"], header: Hex) {
+  const difficulty = await viem.deployContract("BtcDifficulty");
+  const h = parseHeader(header);
+  return viem.deployContract("BtcRelay", [REGTEST, difficulty.address, h.hash, h.merkleRoot, 0n, h.time, h.bits, 1n, 0]);
 }
 
 function merkleRootOf(txids: Hex[]): Hex {

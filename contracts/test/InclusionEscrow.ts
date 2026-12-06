@@ -81,7 +81,7 @@ describe("InclusionEscrow", async () => {
       // One confirmation is not enough (minConfirmations = 2).
       await f.viem.assertions.revertWithCustomError(
         f.escrow.write.claim([id, proof], { account: f.wallets.relayer.account }),
-        f.escrow,
+        f.verifier,
         "NotConfirmed",
       );
 
@@ -98,7 +98,7 @@ describe("InclusionEscrow", async () => {
 
       await f.viem.assertions.revertWithCustomError(
         f.escrow.write.claim([id, proof], { account: f.wallets.relayer.account }),
-        f.escrow,
+        f.escrowLogic,
         "NotOpen",
       );
     });
@@ -114,7 +114,7 @@ describe("InclusionEscrow", async () => {
           id,
           { rawTx: spend, height: block.height, txProof: block.txProofs[0], txIndex: 1n, rawCoinbase: block.coinbase, coinbaseProof: block.coinbaseProof },
         ]),
-        f.escrow,
+        f.verifier,
         "WrongTransaction",
       );
     });
@@ -144,7 +144,7 @@ describe("InclusionEscrow", async () => {
           id,
           { rawTx: spend, height: block.height, txProof: block.txProofs[0], txIndex: 1n, rawCoinbase: block.coinbase, coinbaseProof: block.coinbaseProof },
         ]),
-        f.escrow,
+        f.verifier,
         "UntaggedBlock",
       );
     });
@@ -161,7 +161,7 @@ describe("InclusionEscrow", async () => {
           id,
           { rawTx: spend, height: block.height, txProof: block.txProofs[0], txIndex: 1n, rawCoinbase: block.coinbase, coinbaseProof: block.coinbaseProof },
         ]),
-        f.escrow,
+        f.escrowLogic,
         "MinedAfterDeadline",
       );
 
@@ -178,7 +178,7 @@ describe("InclusionEscrow", async () => {
     });
   });
 
-  it("exposes the relay as its ERC-8183 evaluator", async () => {
-    assert.equal(await escrow.read.evaluator(), getAddress(relay.address));
+  it("exposes the Bitcoin proof verifier as its ERC-8183 evaluator", async () => {
+    assert.equal(await escrow.read.evaluator(), getAddress(m.verifier.address));
   });
 });

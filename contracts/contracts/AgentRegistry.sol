@@ -16,8 +16,7 @@ contract AgentRegistry is Ownable {
         uint32 successes;
         uint32 failures;
         string capability;
-        string endpoint;
-        string metadataURI;
+        string endpoint; // service URL or agent-card URI
     }
 
     error AlreadyRegistered(address wallet);
@@ -31,32 +30,31 @@ contract AgentRegistry is Ownable {
     mapping(address => bool) public isReporter;
 
     event Registered(uint256 indexed id, address indexed wallet, string capability, string endpoint);
-    event EndpointUpdated(uint256 indexed id, string endpoint, string metadataURI);
+    event EndpointUpdated(uint256 indexed id, string endpoint);
     event OutcomeRecorded(uint256 indexed id, bool success, address indexed reporter);
     event ReporterSet(address indexed reporter, bool allowed);
 
     constructor(address admin) Ownable(admin) {}
 
-    function register(string calldata capability, string calldata endpoint, string calldata metadataURI)
+    function register(string calldata capability, string calldata endpoint)
         external
         returns (uint256 id)
     {
         if (agentIdOf[msg.sender] != 0) revert AlreadyRegistered(msg.sender);
         if (bytes(capability).length == 0) revert EmptyCapability();
-        _agents.push(Agent(msg.sender, uint64(block.timestamp), 0, 0, capability, endpoint, metadataURI));
+        _agents.push(Agent(msg.sender, uint64(block.timestamp), 0, 0, capability, endpoint));
         id = _agents.length;
         agentIdOf[msg.sender] = id;
         _byCapability[keccak256(bytes(capability))].push(id);
         emit Registered(id, msg.sender, capability, endpoint);
     }
 
-    function updateEndpoint(string calldata endpoint, string calldata metadataURI) external {
+    function updateEndpoint(string calldata endpoint) external {
         uint256 id = agentIdOf[msg.sender];
         if (id == 0) revert NotRegistered(msg.sender);
         Agent storage a = _agents[id - 1];
         a.endpoint = endpoint;
-        a.metadataURI = metadataURI;
-        emit EndpointUpdated(id, endpoint, metadataURI);
+        emit EndpointUpdated(id, endpoint);
     }
 
     function setReporter(address reporter, bool allowed) external onlyOwner {

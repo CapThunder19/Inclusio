@@ -88,7 +88,7 @@ contract SpendGuard is Ownable {
     // Checks called by market contracts
     // ---------------------------------------------------------------------
 
-    function authorizeSpend(address agent, uint256 amount, uint256 deadlineBlocks) external onlyConsumer {
+    function authorizeSpend(address agent, uint256 amount, uint256 deadlineBlocks) public onlyConsumer {
         State storage s = state[agent];
         if (s.owner == address(0)) revert NotGuarded(agent);
         Limits storage l = limits[agent];
@@ -112,7 +112,16 @@ contract SpendGuard is Ownable {
         if (limits[agent].restrictMiners && !minerAllowed[agent][miner]) revert MinerNotAllowed(agent, miner);
     }
 
-    function addExposure(address agent, uint256 amount) external onlyConsumer {
+    /// @notice Buying cover: checks the buyer's premium spend and the underwriter's exposure in one call.
+    function authorizeCover(address buyer, uint256 premium, uint256 deadlineBlocks, address underwriter, uint256 payout)
+        external
+        onlyConsumer
+    {
+        authorizeSpend(buyer, premium, deadlineBlocks);
+        addExposure(underwriter, payout);
+    }
+
+    function addExposure(address agent, uint256 amount) public onlyConsumer {
         State storage s = state[agent];
         if (s.owner == address(0)) revert NotGuarded(agent);
         uint256 wouldBe = uint256(s.exposure) + amount;
