@@ -137,6 +137,12 @@ export class UnderwriterAgent {
       {},
       20n,
     );
+    if (res.paid) {
+      emit("underwriter", "x402", `paid ${res.paid.amount} tSATS over x402 for a miner inclusion quote`, {
+        tx: { hash: res.paid.txHash, url: res.paid.url, status: 1 },
+        data: { miner: miner.wallet },
+      });
+    }
     return { miner, ...res };
   }
 

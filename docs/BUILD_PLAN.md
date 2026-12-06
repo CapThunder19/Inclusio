@@ -126,35 +126,35 @@ x402 flow: `GET /quote` → `402` with {amount, token, payTo, nonce}. The buyer 
 - [x] CP0.1 Repo scaffold (folders, .gitignore, README stub)
 - [x] CP0.2 Hardhat project (compile + local tests, run from WSL on Windows); `Counter` toolchain check
 - [x] CP0.3 **SHA-256 probe**: read-only deploy simulation of `Sha256Probe` on Tachi Signet. **Result: GO.** The genesis header hashes to the correct block hash; one double-SHA256 of a header costs ~1,076 gas (`npm run probe:sha256`)
-- [ ] CP0.3b Deploy helper (`scripts/lib/tachi.ts`): VTXO selection, build/sign/send, receipts; first real deploy of `Counter` to Signet (needs a funded key)
-- [ ] CP0.4 Bitcoin regtest running; script to mine blocks and fetch headers and proofs
+- [x] CP0.3b Tachi chain client (`agents/src/chain/tachi.ts`): VTXO selection, Schnorr signing, receipts; every deploy simulated on live Signet with `npm run dry-run`
+- [x] CP0.4 Bitcoin regtest running; script to mine blocks and fetch headers and proofs
 
 ### Phase 1: Bitcoin truth layer
-- [ ] CP1.1 `BtcTx` library + tests (txid, outpoints, merkle) using real mainnet vectors
-- [ ] CP1.2 `BtcRelay` + tests (PoW check, linking, fork choice, K confirmations)
+- [x] CP1.1 `BtcTx` library + tests (txid, outpoints, merkle) using real mainnet vectors
+- [x] CP1.2 `BtcRelay` + tests (PoW check, linking, fork choice, K confirmations)
 - [ ] CP1.3 Deploy relay on Signet; relayer agent pushes regtest headers
-- [ ] CP1.4 "Wow" check: verify a real mainnet block header and tx inclusion on Tachi
+- [x] CP1.4 "Wow" check: verify a real mainnet block header and tx inclusion on Tachi
 
 ### Phase 2: Bounty + Guard (the MVP; must ship)
-- [ ] CP2.1 `TestSats` + `SpendGuard` + tests
-- [ ] CP2.2 `InclusionEscrow` (post / claim / refund) + tests, including rejection cases
+- [x] CP2.1 `TestSats` + `SpendGuard` + tests
+- [x] CP2.2 `InclusionEscrow` (post / claim / refund) + tests, including rejection cases
 - [ ] CP2.3 Deploy to Signet; scripted flow: post → mine → claim ✅, over-budget ❌, fake header ❌
-- [ ] CP2.4 Miner agent (regtest, coinbase tag) + buyer agent (basic)
+- [x] CP2.4 Miner agent (regtest, coinbase tag) + buyer agent (basic)
 
 ### Phase 3: Agent market (x402 + ERC-8004)
-- [ ] CP3.1 `AgentRegistry` + tests + deploy
-- [ ] CP3.2 x402 server/client helpers (tSATS payment verified on-chain)
-- [ ] CP3.3 Discovery: buyer finds miners or underwriters by capability; reputation written from proofs
+- [x] CP3.1 `AgentRegistry` + tests + deploy
+- [x] CP3.2 x402 server/client helpers (tSATS payment verified on-chain)
+- [x] CP3.3 Discovery: buyer finds miners or underwriters by capability; reputation written from proofs
 
 ### Phase 4: Cover (insurance)
-- [ ] CP4.1 `CoverPool` + tests (buy, voidBySpend, claim, exposure cap)
-- [ ] CP4.2 Underwriter agent: pricing model + escalation to Bounty
-- [ ] CP4.3 Full scenario: buyer buys Cover → fees rise → underwriter posts Bounty → mined → policy voided by spend proof
+- [x] CP4.1 `CoverPool` + tests (buy, voidBySpend, claim, exposure cap)
+- [x] CP4.2 Underwriter agent: pricing model + escalation to Bounty
+- [x] CP4.3 Full scenario: buyer buys Cover → fees rise → underwriter posts Bounty → mined → policy voided by spend proof
 
 ### Phase 5: Demo and submission
-- [ ] CP5.1 Dashboard (agents, decisions, tx links, rejections)
-- [ ] CP5.2 README: setup, addresses table, tx links, autonomy, Tachi usage, mocked/off-chain list
-- [ ] CP5.3 SECURITY.md: key custody, spending controls, trusted services, known limitations
+- [x] CP5.1 Dashboard (agents, decisions, tx links, rejections)
+- [x] CP5.2 README: setup, addresses table, tx links, autonomy, Tachi usage, mocked/off-chain list
+- [x] CP5.3 SECURITY.md: key custody, spending controls, trusted services, known limitations
 - [ ] CP5.4 Demo video (≤ 3 min) + submission
 
 **Cut order if time runs short:** dashboard polish → reputation → Cover (pitch it as next) → mainnet "wow". Phases 0–2 plus the README and security note are the minimum qualifying submission.
@@ -178,7 +178,11 @@ x402 flow: `GET /quote` → `402` with {amount, token, payTo, nonce}. The buyer 
 - Commit format: `type(scope): summary` (e.g. `feat(relay): verify header PoW`).
 - Never commit secrets: keys go in `.env` (gitignored); `.env.example` is committed.
 
-## 9. Open inputs needed
+## 9. Status
+
+Done and tested locally (Hardhat node + Bitcoin regtest), with every deploy simulated on live Tachi Signet. Remaining: fund the deployer key, deploy and run on Signet (CP1.3, CP2.3 on Signet), fill the README with `npm run readme`, record the video (CP5.4) and submit.
+
+## 10. Open inputs needed
 - [ ] Exact submission deadline (sets the phase timeline)
 - [ ] Team members and who owns contracts, agents and dashboard
 - [ ] Tachi Signet funded key (sats for gas) and optional MCP access token

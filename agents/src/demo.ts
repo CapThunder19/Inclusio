@@ -12,7 +12,7 @@ import { UnderwriterAgent } from "./agents/underwriter.js";
 import { chainForRole } from "./chain/index.js";
 import { cfg, NETWORK } from "./config.js";
 import { emit } from "./lib/events.js";
-import { loadDeployment, recordTx } from "./lib/deployments.js";
+import { loadDeployment } from "./lib/deployments.js";
 import { Market } from "./lib/market.js";
 
 const BLOCK_PAUSE_MS = Number(process.env.DEMO_BLOCK_PAUSE_MS ?? 1500);
@@ -37,9 +37,6 @@ async function block() {
   await sleep(BLOCK_PAUSE_MS);
 }
 
-async function record(label: string, r?: { hash: `0x${string}`; url?: string; status: number; error?: string }) {
-  if (r) recordTx(label, r);
-}
 
 try {
   emit("system", "start", `Inclusio demo on ${NETWORK} (contracts ${dep.contracts.InclusionEscrow!.address.slice(0, 10)}…)`);
@@ -57,11 +54,9 @@ try {
 
   // 2. The buyer insures it: discover an underwriter, buy a quote over x402, buy cover.
   const cover = await buyer.buyCover(tx, 6, 50_000n, 15_000n);
-  await record("buyer: buy confirmation cover", cover?.result);
 
   // 3. The guard rejects an action outside the owner's limits.
-  const rejected = await buyer.postBounty(tx, 6, 25_000n);
-  await record("buyer: bounty above per-action limit (rejected)", rejected);
+  await buyer.postBounty(tx, 6, 25_000n);
 
   // 4. Blocks pass. The underwriter escalates with a bounty, the miner includes the tx,
   //    claims the bounty with a proof, and the underwriter settles the policy.
@@ -72,8 +67,7 @@ try {
   }
 
   // 5. A forged header is rejected by the relay.
-  const forged = await relayer.submitFakeHeader();
-  await record("relayer: forged header (rejected)", forged);
+  await relayer.submitFakeHeader();
 
   // 6. The other outcome: cover from an underwriter that does not escalate,
   //    so the coins do not move and the buyer collects the payout.
@@ -90,7 +84,7 @@ try {
         await relayer.syncOnce();
         await passive.watchOnce();
       }
-      await record("buyer: claim cover payout", await buyer.claimCover(cover2.id));
+      await buyer.claimCover(cover2.id);
     }
   }
 

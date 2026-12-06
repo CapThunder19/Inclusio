@@ -9,7 +9,7 @@ import { chainForRole } from "../chain/index.js";
 import { cfg } from "../config.js";
 import { abiOf } from "../lib/artifacts.js";
 import { emit } from "../lib/events.js";
-import { loadDeployment, recordTx, saveDeployment } from "../lib/deployments.js";
+import { loadDeployment, saveDeployment } from "../lib/deployments.js";
 
 const MAINNET = 0;
 const CONFS = 6;
@@ -66,4 +66,3 @@ emit("system", "mainnet", `mainnet tx ${txids[index].slice(0, 16)}… in block $
 
 const dep = loadDeployment();
 saveDeployment({ ...dep, mainnetRelay: { relay, verifier, checkpointHeight, verifiedTx: txids[index], verified: confirmed } } as typeof dep);
-recordTx("relayer: real mainnet headers verified on chain", sub);

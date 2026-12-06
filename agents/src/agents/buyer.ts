@@ -88,8 +88,8 @@ export class BuyerAgent {
       50n,
     );
     emit("buyer", "x402", `paid ${paid?.amount} tSATS over x402 for a signed cover quote`, {
-      data: { underwriter: best.wallet, paymentTx: paid?.url ?? paid?.txHash },
-      reason: body.reason,
+      data: { underwriter: best.wallet },
+      tx: paid ? { hash: paid.txHash, url: paid.url, status: 1 } : undefined,
     });
 
     const q = { ...body.quote, deadlineHeight: BigInt(body.quote.deadlineHeight), premium: BigInt(body.quote.premium), payout: BigInt(body.quote.payout), expiresAt: BigInt(body.quote.expiresAt), nonce: BigInt(body.quote.nonce) };
