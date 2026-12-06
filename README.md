@@ -2,6 +2,8 @@
 
 **A blockspace market for AI agents on Bitcoin, settled by proof-of-work on Tachi.**
 
+**Live:** https://capthunder19.github.io/Inclusio/ (reads the contracts on Tachi Signet live, and lets you verify a real Bitcoin mainnet transaction on Tachi from your browser)
+
 When Bitcoin fees spike, time-critical transactions get stuck: vault exits, Lightning channel closes, loan repayments. Today the only fix is a centralized accelerator that you pay off-chain and have to trust.
 
 Inclusio turns that into an open market between agents:

@@ -1,0 +1,462 @@
+{
+  "network": "tachi",
+  "chainId": 1413695561,
+  "deployedAt": "2026-12-06T08:15:09.272Z",
+  "deployer": "0xb3D76a4CB002F374E9e4c9F05a2f3F66A9b9c996",
+  "relayCheckpoint": {
+    "height": 102,
+    "hash": "1661a1cdb168f456b06a28c16bb61b4339afd4767edc18c8e401aa75c617d1be",
+    "network": "regtest"
+  },
+  "contracts": {
+    "TestSats": {
+      "address": "0x3DeF60FaBE036DB30E57cb3c0aA35504649cc0DD",
+      "tx": "0x54fe59e44ee3be9d68131069047d1e45c4afe3dcc80da7297a92c82c28fb1ee2",
+      "url": "https://signet.tachibtcscan.com/tx/54fe59e44ee3be9d68131069047d1e45c4afe3dcc80da7297a92c82c28fb1ee2",
+      "gasUsed": "605970"
+    },
+    "BtcDifficulty": {
+      "address": "0xD823a164C7A7F998BB8CcB209097852618D66Ff3",
+      "tx": "0x24213151ddc163d62f1a058cc1e397d7807a656e8a4c25d16c5586e755813522",
+      "url": "https://signet.tachibtcscan.com/tx/24213151ddc163d62f1a058cc1e397d7807a656e8a4c25d16c5586e755813522",
+      "gasUsed": "206238"
+    },
+    "BtcRelay": {
+      "address": "0xB27A47b3E0F63ac028e3248F3C3FF246DA5148E6",
+      "tx": "0x96e4dbd18f68103629395e37cc9e717515b16f0869f3c11b740740ebb9a3cf62",
+      "url": "https://signet.tachibtcscan.com/tx/96e4dbd18f68103629395e37cc9e717515b16f0869f3c11b740740ebb9a3cf62",
+      "gasUsed": "728817"
+    },
+    "BtcTxVerifier": {
+      "address": "0x74A8678ec31d2eB46024a103D877694FE7877c68",
+      "tx": "0x6923d5676aa97523d5cdc88fa269b6275de67f5c8a8ce94e1e91cd78209af68f",
+      "url": "https://signet.tachibtcscan.com/tx/6923d5676aa97523d5cdc88fa269b6275de67f5c8a8ce94e1e91cd78209af68f",
+      "gasUsed": "891832"
+    },
+    "SpendGuard": {
+      "address": "0x4BA72C6693eDBCBb0A504831D295C13a72d5e351",
+      "tx": "0xa8c107c7623740c08366bdb1dc9b625a34c0b94d310d88876d88250b113813ea",
+      "url": "https://signet.tachibtcscan.com/tx/a8c107c7623740c08366bdb1dc9b625a34c0b94d310d88876d88250b113813ea",
+      "gasUsed": "851854"
+    },
+    "AgentRegistry": {
+      "address": "0x33160202520Fd0175549aaC92d258108267710a5",
+      "tx": "0x8f50ff6f6b1d8648c932cb0280064526afcfd3bf2cee7a8ad3e8ee602fe86c17",
+      "url": "https://signet.tachibtcscan.com/tx/8f50ff6f6b1d8648c932cb0280064526afcfd3bf2cee7a8ad3e8ee602fe86c17",
+      "gasUsed": "857107"
+    },
+    "EscrowLogic": {
+      "address": "0xFaE6F54AFb312Fc29B4A348Fb169e13ff00e8cf1",
+      "tx": "0xafc22c88cddb7853783ed892584b00d739739394b013c7d747c1b9a538ffc1d0",
+      "url": "https://signet.tachibtcscan.com/tx/afc22c88cddb7853783ed892584b00d739739394b013c7d747c1b9a538ffc1d0",
+      "gasUsed": "359769"
+    },
+    "InclusionEscrow": {
+      "address": "0x52D79bd9B56c9AE195f9FF4CdEa78020036e2217",
+      "tx": "0x0f621f2e0797db647ee180446c999c7ae7f0e7bb1f483fcdf975481d1b125985",
+      "url": "https://signet.tachibtcscan.com/tx/0f621f2e0797db647ee180446c999c7ae7f0e7bb1f483fcdf975481d1b125985",
+      "gasUsed": "832368"
+    },
+    "CoverLogic": {
+      "address": "0xccf952E1d99708Cf039b3D6478a4E77F39aF203F",
+      "tx": "0x324b2fa22c855b79b3f287272116dd8c3afa6821e15efe9988c3a5e8044984af",
+      "url": "https://signet.tachibtcscan.com/tx/324b2fa22c855b79b3f287272116dd8c3afa6821e15efe9988c3a5e8044984af",
+      "gasUsed": "699859"
+    },
+    "CoverSettlement": {
+      "address": "0x9cc5599E806B8f2575fEe6b19374FCAA3017130E",
+      "tx": "0x962fc95006d55319c5b440f6345333271fde8437cf908cc96510ead10bc1a380",
+      "url": "https://signet.tachibtcscan.com/tx/962fc95006d55319c5b440f6345333271fde8437cf908cc96510ead10bc1a380",
+      "gasUsed": "518455"
+    },
+    "CoverPool": {
+      "address": "0x764bd7dFB0E0f499C45ECe3F90f0C3bc4Abd7347",
+      "tx": "0x275b0930507cce7c8821b09b7b02bdadb07de8d6c00067dcbfd86eb921b188e8",
+      "url": "https://signet.tachibtcscan.com/tx/275b0930507cce7c8821b09b7b02bdadb07de8d6c00067dcbfd86eb921b188e8",
+      "gasUsed": "726976"
+    }
+  },
+  "txs": [
+    {
+      "label": "guard.setConsumer(0x52D79bd9B56c9AE195f9FF4CdEa78020036e2217)",
+      "hash": "0xcaf8b7502a448ea3d6cb4be2ee5731abe37a24e5df46949ece6d7c26ed0a96d2",
+      "url": "https://signet.tachibtcscan.com/tx/caf8b7502a448ea3d6cb4be2ee5731abe37a24e5df46949ece6d7c26ed0a96d2",
+      "status": 1
+    },
+    {
+      "label": "registry.setReporter(0x52D79bd9B56c9AE195f9FF4CdEa78020036e2217)",
+      "hash": "0xe9e2bc56f22b0245f1755ed92c9a83695b6c265d97767a4ee63160346f799f7a",
+      "url": "https://signet.tachibtcscan.com/tx/e9e2bc56f22b0245f1755ed92c9a83695b6c265d97767a4ee63160346f799f7a",
+      "status": 1
+    },
+    {
+      "label": "guard.setConsumer(0x764bd7dFB0E0f499C45ECe3F90f0C3bc4Abd7347)",
+      "hash": "0x051174dcf11b9ceaaf06864c083134efc28ca15b1a2812cc7cb9a82ba7dd70d8",
+      "url": "https://signet.tachibtcscan.com/tx/051174dcf11b9ceaaf06864c083134efc28ca15b1a2812cc7cb9a82ba7dd70d8",
+      "status": 1
+    },
+    {
+      "label": "registry.setReporter(0x764bd7dFB0E0f499C45ECe3F90f0C3bc4Abd7347)",
+      "hash": "0x8f102ed35395930baeaab91d2c7f4c5edec9cd4d5836638b7047074ad8b54ce5",
+      "url": "https://signet.tachibtcscan.com/tx/8f102ed35395930baeaab91d2c7f4c5edec9cd4d5836638b7047074ad8b54ce5",
+      "status": 1
+    },
+    {
+      "label": "buyer: tSATS from faucet",
+      "hash": "0x29ebb1fdc146d2d10db52e088573ac07ec093b9b8d086390e70ab43dd0aa31a6",
+      "url": "https://signet.tachibtcscan.com/tx/29ebb1fdc146d2d10db52e088573ac07ec093b9b8d086390e70ab43dd0aa31a6",
+      "status": 1
+    },
+    {
+      "label": "buyer: approve 0x52D79bd9B56c9AE195f9FF4CdEa78020036e2217",
+      "hash": "0xbad890c3632a69f43d97cedc6176c14b9229cd1f7897eb9a80adf97539babefe",
+      "url": "https://signet.tachibtcscan.com/tx/bad890c3632a69f43d97cedc6176c14b9229cd1f7897eb9a80adf97539babefe",
+      "status": 1
+    },
+    {
+      "label": "buyer: approve 0x764bd7dFB0E0f499C45ECe3F90f0C3bc4Abd7347",
+      "hash": "0x585f82f0cfa0ef92388cd46ff0c615a383c7e7c288bbfbf059d6bdb8b2c3af31",
+      "url": "https://signet.tachibtcscan.com/tx/585f82f0cfa0ef92388cd46ff0c615a383c7e7c288bbfbf059d6bdb8b2c3af31",
+      "status": 1
+    },
+    {
+      "label": "buyer: bind guard owner 0x53Ffd8856a359F6db0870e32DfF29dFBdd26620F",
+      "hash": "0x3d9390e53cc6e8563d8f82f10418c8b0eaa2009eacaa334ee96207913e89530c",
+      "url": "https://signet.tachibtcscan.com/tx/3d9390e53cc6e8563d8f82f10418c8b0eaa2009eacaa334ee96207913e89530c",
+      "status": 1
+    },
+    {
+      "label": "owner: set buyer limits",
+      "hash": "0x093bdf230e869a4261bf8351b98dd4c2706bba435319f2816afa8663f1c29670",
+      "url": "https://signet.tachibtcscan.com/tx/093bdf230e869a4261bf8351b98dd4c2706bba435319f2816afa8663f1c29670",
+      "status": 1
+    },
+    {
+      "label": "owner: allow miner 0xC2F6d77020198883db99FaE3424A53065D9005F9 for buyer",
+      "hash": "0x3ccb0c2a3a355df23dde8d8ae8218ea5f5032719ad0f6ba0ccc35798c27dd286",
+      "url": "https://signet.tachibtcscan.com/tx/3ccb0c2a3a355df23dde8d8ae8218ea5f5032719ad0f6ba0ccc35798c27dd286",
+      "status": 1
+    },
+    {
+      "label": "underwriter: tSATS from faucet",
+      "hash": "0x81aa21f55c997d88a3b4c4434eb41d3773a5ef81e76cc6d4db61175a590d6a19",
+      "url": "https://signet.tachibtcscan.com/tx/81aa21f55c997d88a3b4c4434eb41d3773a5ef81e76cc6d4db61175a590d6a19",
+      "status": 1
+    },
+    {
+      "label": "underwriter: approve 0x52D79bd9B56c9AE195f9FF4CdEa78020036e2217",
+      "hash": "0x47ba6b65f06dbd2fd347ce74ff563ea764cc5c96ab27430223fa53fd7490f09e",
+      "url": "https://signet.tachibtcscan.com/tx/47ba6b65f06dbd2fd347ce74ff563ea764cc5c96ab27430223fa53fd7490f09e",
+      "status": 1
+    },
+    {
+      "label": "underwriter: approve 0x764bd7dFB0E0f499C45ECe3F90f0C3bc4Abd7347",
+      "hash": "0x35aaa7cf5c06eb3b655e90d67cf691ebb7e9ecf00e8c90fc5adebd59a21345d2",
+      "url": "https://signet.tachibtcscan.com/tx/35aaa7cf5c06eb3b655e90d67cf691ebb7e9ecf00e8c90fc5adebd59a21345d2",
+      "status": 1
+    },
+    {
+      "label": "underwriter: bind guard owner 0x53Ffd8856a359F6db0870e32DfF29dFBdd26620F",
+      "hash": "0xbc9d1b0abb3a6be83e0050014937ef67b9422affb6a17df4d714a6547263b3da",
+      "url": "https://signet.tachibtcscan.com/tx/bc9d1b0abb3a6be83e0050014937ef67b9422affb6a17df4d714a6547263b3da",
+      "status": 1
+    },
+    {
+      "label": "owner: set underwriter limits",
+      "hash": "0xe71ae53075a9051dca106a5b2df79ddb3983d15b92a2e5b4de94f8c602149e1b",
+      "url": "https://signet.tachibtcscan.com/tx/e71ae53075a9051dca106a5b2df79ddb3983d15b92a2e5b4de94f8c602149e1b",
+      "status": 1
+    },
+    {
+      "label": "owner: allow miner 0xC2F6d77020198883db99FaE3424A53065D9005F9 for underwriter",
+      "hash": "0xfa8d7066391c52138dc86048a4ec034263c38f355724cc24904f01c6f5384fbc",
+      "url": "https://signet.tachibtcscan.com/tx/fa8d7066391c52138dc86048a4ec034263c38f355724cc24904f01c6f5384fbc",
+      "status": 1
+    },
+    {
+      "label": "miner: register btc-inclusion",
+      "hash": "0x47316349c8a9d44232a5e52291f6daad6d3b0be7c02e0726e0bf8c39c8f8d1a3",
+      "url": "https://signet.tachibtcscan.com/tx/47316349c8a9d44232a5e52291f6daad6d3b0be7c02e0726e0bf8c39c8f8d1a3",
+      "status": 1
+    },
+    {
+      "label": "underwriter: register confirmation-cover",
+      "hash": "0xacbca431a94d839f8794fcadd13b9e8fbac641d7e988681457f8e334f652a6db",
+      "url": "https://signet.tachibtcscan.com/tx/acbca431a94d839f8794fcadd13b9e8fbac641d7e988681457f8e334f652a6db",
+      "status": 1
+    },
+    {
+      "label": "buyer: paid 25 tSATS over x402 for a signed cover quote",
+      "hash": "0x006bdf0e94becd8839420876960a3b3a8d29cc63c52d657d1a8434b3066f0e66",
+      "url": "https://signet.tachibtcscan.com/tx/006bdf0e94becd8839420876960a3b3a8d29cc63c52d657d1a8434b3066f0e66",
+      "status": 1
+    },
+    {
+      "label": "buyer: bought confirmation cover on 6250b8f1c2ae…:0 until block 109",
+      "hash": "0x2154ea0fff4f4b289cc5e7f0e696c7239e9ab768034f797262ba833a342e1a13",
+      "url": "https://signet.tachibtcscan.com/tx/2154ea0fff4f4b289cc5e7f0e696c7239e9ab768034f797262ba833a342e1a13",
+      "status": 1
+    },
+    {
+      "label": "buyer: tried to post a 25000 sat bounty directly",
+      "hash": "0xd6fea5661a454254a1e689748db7cf37701f259f50c9faad07df33cfead80315",
+      "url": "https://signet.tachibtcscan.com/tx/d6fea5661a454254a1e689748db7cf37701f259f50c9faad07df33cfead80315",
+      "status": 0,
+      "error": "OverPerActionLimit(25000, 20000)"
+    },
+    {
+      "label": "underwriter: paid 5 tSATS over x402 for a miner inclusion quote",
+      "hash": "0x21a54dd389494ceda0fe1af311bec0707710ccf4f5657640887765c5d85ac61e",
+      "url": "https://signet.tachibtcscan.com/tx/21a54dd389494ceda0fe1af311bec0707710ccf4f5657640887765c5d85ac61e",
+      "status": 1
+    },
+    {
+      "label": "underwriter: posted bounty on 6250b8f1c2ae…:0 (deadline block 109)",
+      "hash": "0xdcc2b42c21abe185d2ccf8f585942f123c0887d774b4e24ffd4034e131a8542b",
+      "url": "https://signet.tachibtcscan.com/tx/dcc2b42c21abe185d2ccf8f585942f123c0887d774b4e24ffd4034e131a8542b",
+      "status": 1
+    },
+    {
+      "label": "miner: claimed bounty #0 with a Bitcoin inclusion proof (block 107, 2 confs)",
+      "hash": "0xab761c1533d940d9ddc6b48f499ce43490eed03d5e11e8112c1ff7c07b18f21c",
+      "url": "https://signet.tachibtcscan.com/tx/ab761c1533d940d9ddc6b48f499ce43490eed03d5e11e8112c1ff7c07b18f21c",
+      "status": 1
+    },
+    {
+      "label": "underwriter: policy #0 fulfilled: the covered coins moved in block 107",
+      "hash": "0xb39b5c37cbce73a771712b689dd702ac1caf770bc2a8b64fc5e52bb539cb176a",
+      "url": "https://signet.tachibtcscan.com/tx/b39b5c37cbce73a771712b689dd702ac1caf770bc2a8b64fc5e52bb539cb176a",
+      "status": 1
+    },
+    {
+      "label": "relayer: submitted a forged Bitcoin header without valid proof-of-work",
+      "hash": "0x40f713520c130a080a0057af6fcf7049aa5dffd71554d993a56c0f003f8d09de",
+      "url": "https://signet.tachibtcscan.com/tx/40f713520c130a080a0057af6fcf7049aa5dffd71554d993a56c0f003f8d09de",
+      "status": 0,
+      "error": "InsufficientWork(0xf2320701669daba1c045f4bf46f0e3036b61944e68d1ca493273cdfaaeb7e2be)"
+    },
+    {
+      "label": "buyer: paid 25 tSATS over x402 for a signed cover quote",
+      "hash": "0x2df8dc6a83a8829446eba7567200400a874d953311b41c82f8fb89b100f7d9d5",
+      "url": "https://signet.tachibtcscan.com/tx/2df8dc6a83a8829446eba7567200400a874d953311b41c82f8fb89b100f7d9d5",
+      "status": 1
+    },
+    {
+      "label": "buyer: bought confirmation cover on 1a3e79a02ad3…:1 until block 112",
+      "hash": "0x72b06da866aaf6c710cd3a1be9245f9610027d852454c5143ee8d099fe993dfb",
+      "url": "https://signet.tachibtcscan.com/tx/72b06da866aaf6c710cd3a1be9245f9610027d852454c5143ee8d099fe993dfb",
+      "status": 1
+    },
+    {
+      "label": "buyer: claimed the payout of policy #1",
+      "hash": "0x9e90704263fbd0439f7e15b9a55dc42eec2382291a37dbe5ddcaa64690be2da8",
+      "url": "https://signet.tachibtcscan.com/tx/9e90704263fbd0439f7e15b9a55dc42eec2382291a37dbe5ddcaa64690be2da8",
+      "status": 1
+    },
+    {
+      "label": "system: deployed a mainnet-rules relay at 0xA7ad9025E57e268281913F8a274B5645Ce16eF1b",
+      "hash": "0xab2bb8ea03d5846df36c6dc0554d267802bd93709ee2824dee28fbc42af675b8",
+      "url": "https://signet.tachibtcscan.com/tx/ab2bb8ea03d5846df36c6dc0554d267802bd93709ee2824dee28fbc42af675b8",
+      "status": 1
+    },
+    {
+      "label": "relayer: relayed 7 real mainnet headers (978983–978989); proof-of-work checked on chain",
+      "hash": "0x0cb769edf14fd9208793f35678d88e6efefd6b1f0a970accb4e9852511b7ef95",
+      "url": "https://signet.tachibtcscan.com/tx/0cb769edf14fd9208793f35678d88e6efefd6b1f0a970accb4e9852511b7ef95",
+      "status": 1
+    },
+    {
+      "label": "buyer: paid 25 tSATS over x402 for a signed cover quote",
+      "hash": "0x7bb342d16ce23d8816647f3522fb1625852b03d2b5acfd0139f5eb1fce52d9f1",
+      "url": "https://signet.tachibtcscan.com/tx/7bb342d16ce23d8816647f3522fb1625852b03d2b5acfd0139f5eb1fce52d9f1",
+      "status": 1
+    },
+    {
+      "label": "buyer: bought confirmation cover on 1791922ffe25…:1 until block 122",
+      "hash": "0x8b2ca87f4a827c45cb7be4602a372fc70da01adcd55485296b6f5e159b170d00",
+      "url": "https://signet.tachibtcscan.com/tx/8b2ca87f4a827c45cb7be4602a372fc70da01adcd55485296b6f5e159b170d00",
+      "status": 1
+    },
+    {
+      "label": "buyer: tried to post a 25000 sat bounty directly",
+      "hash": "0xc831781a6bcb11c0c85b4f1d1a45462bf8212aa2afdff356e494797a24a7c804",
+      "url": "https://signet.tachibtcscan.com/tx/c831781a6bcb11c0c85b4f1d1a45462bf8212aa2afdff356e494797a24a7c804",
+      "status": 0,
+      "error": "OverPerActionLimit(25000, 20000)"
+    },
+    {
+      "label": "underwriter: paid 5 tSATS over x402 for a miner inclusion quote",
+      "hash": "0x9e6997febf216d826ee40fe6256d198d359ace352bdec7ae958e062845ede876",
+      "url": "https://signet.tachibtcscan.com/tx/9e6997febf216d826ee40fe6256d198d359ace352bdec7ae958e062845ede876",
+      "status": 1
+    },
+    {
+      "label": "underwriter: posted bounty on 1791922ffe25…:1 (deadline block 122)",
+      "hash": "0xa2597dec4f2849cde35fb4d13fc53961a610a63dc3f84d0bbb82bc85c05ff96e",
+      "url": "https://signet.tachibtcscan.com/tx/a2597dec4f2849cde35fb4d13fc53961a610a63dc3f84d0bbb82bc85c05ff96e",
+      "status": 1
+    },
+    {
+      "label": "miner: claimed bounty #1 with a Bitcoin inclusion proof (block 120, 2 confs)",
+      "hash": "0xe586a7e99477c49a49c5b9cc106a8563d1145d3c59d3bc0119651159a73939eb",
+      "url": "https://signet.tachibtcscan.com/tx/e586a7e99477c49a49c5b9cc106a8563d1145d3c59d3bc0119651159a73939eb",
+      "status": 1
+    },
+    {
+      "label": "underwriter: policy #2 fulfilled: the covered coins moved in block 120",
+      "hash": "0x8ce090ccbf52a1816d6b7b626f64b735f5f99d14d8dec40ce4f11a60f9ceb182",
+      "url": "https://signet.tachibtcscan.com/tx/8ce090ccbf52a1816d6b7b626f64b735f5f99d14d8dec40ce4f11a60f9ceb182",
+      "status": 1
+    },
+    {
+      "label": "relayer: submitted a forged Bitcoin header without valid proof-of-work",
+      "hash": "0x32b90ad0fde37fcad2bc31caf8d203a363ae1367b16b10e5dd3f13331add613e",
+      "url": "https://signet.tachibtcscan.com/tx/32b90ad0fde37fcad2bc31caf8d203a363ae1367b16b10e5dd3f13331add613e",
+      "status": 0,
+      "error": "InsufficientWork(0x6ac16d60de3d159e2274112f309496bbf231e47e1f49f1db82423044239bffa2)"
+    },
+    {
+      "label": "buyer: paid 25 tSATS over x402 for a signed cover quote",
+      "hash": "0x4964382edbf41c2d93a37ef41945d10968bdbaf83949bdf93c315b74f49a9923",
+      "url": "https://signet.tachibtcscan.com/tx/4964382edbf41c2d93a37ef41945d10968bdbaf83949bdf93c315b74f49a9923",
+      "status": 1
+    },
+    {
+      "label": "buyer: bought confirmation cover on 4fa0b3181b56…:1 until block 125",
+      "hash": "0x3c3bef02fd414e5902d7e6e383a55f4808e58f1e8674cfb9336d3f0dea69f3c6",
+      "url": "https://signet.tachibtcscan.com/tx/3c3bef02fd414e5902d7e6e383a55f4808e58f1e8674cfb9336d3f0dea69f3c6",
+      "status": 1
+    },
+    {
+      "label": "buyer: claimed the payout of policy #3",
+      "hash": "0x800f4b3c9d688fc5298ed7c5c58c3a7242681565b63aa90eb9193b9a2570f347",
+      "url": "https://signet.tachibtcscan.com/tx/800f4b3c9d688fc5298ed7c5c58c3a7242681565b63aa90eb9193b9a2570f347",
+      "status": 1
+    },
+    {
+      "label": "buyer: paid 25 tSATS over x402 for a signed cover quote",
+      "hash": "0xeab0e5b64e9b0ee6ef36e328599e99986ebc297a439f4d204f080797a545dd9e",
+      "url": "https://signet.tachibtcscan.com/tx/eab0e5b64e9b0ee6ef36e328599e99986ebc297a439f4d204f080797a545dd9e",
+      "status": 1
+    },
+    {
+      "label": "buyer: bought confirmation cover on 8948d8e5464f…:0 until block 135",
+      "hash": "0x29b6915e98db445c256f6622f38751717601ef76c4b22f463b8a625280669c2b",
+      "url": "https://signet.tachibtcscan.com/tx/29b6915e98db445c256f6622f38751717601ef76c4b22f463b8a625280669c2b",
+      "status": 1
+    },
+    {
+      "label": "buyer: tried to post a 25000 sat bounty directly",
+      "hash": "0xd7c77fb10f65a376cf79484a808f4517eb2143d8b00eabf94cec4826451dc6b6",
+      "url": "https://signet.tachibtcscan.com/tx/d7c77fb10f65a376cf79484a808f4517eb2143d8b00eabf94cec4826451dc6b6",
+      "status": 0,
+      "error": "OverPerActionLimit(25000, 20000)"
+    },
+    {
+      "label": "underwriter: paid 5 tSATS over x402 for a miner inclusion quote",
+      "hash": "0x8a45935fd8136abd6df8fd63482abbc21f3f8ffc8ae88e8238b1a2ee684348da",
+      "url": "https://signet.tachibtcscan.com/tx/8a45935fd8136abd6df8fd63482abbc21f3f8ffc8ae88e8238b1a2ee684348da",
+      "status": 1
+    },
+    {
+      "label": "underwriter: posted bounty on 8948d8e5464f…:0 (deadline block 135)",
+      "hash": "0x3e786d1a9c9399f692b31b2e0f34e7c6cb06080329db100e41635c352243d09f",
+      "url": "https://signet.tachibtcscan.com/tx/3e786d1a9c9399f692b31b2e0f34e7c6cb06080329db100e41635c352243d09f",
+      "status": 1
+    },
+    {
+      "label": "miner: claimed bounty #2 with a Bitcoin inclusion proof (block 133, 2 confs)",
+      "hash": "0x03092d749b81902d7f7f481e0d3a7a458e04847f239699d23f2587c1843931cb",
+      "url": "https://signet.tachibtcscan.com/tx/03092d749b81902d7f7f481e0d3a7a458e04847f239699d23f2587c1843931cb",
+      "status": 1
+    },
+    {
+      "label": "underwriter: policy #4 fulfilled: the covered coins moved in block 133",
+      "hash": "0x87eecb5d17bb2c605bfba97a5b7aeddea02d02ac1728c680753e89a25bb2e227",
+      "url": "https://signet.tachibtcscan.com/tx/87eecb5d17bb2c605bfba97a5b7aeddea02d02ac1728c680753e89a25bb2e227",
+      "status": 1
+    },
+    {
+      "label": "relayer: submitted a forged Bitcoin header without valid proof-of-work",
+      "hash": "0xb47e65ed0c6bead363bc4db7886e42b4368aac6bbf92b7fd205a3551800be7f1",
+      "url": "https://signet.tachibtcscan.com/tx/b47e65ed0c6bead363bc4db7886e42b4368aac6bbf92b7fd205a3551800be7f1",
+      "status": 0,
+      "error": "InsufficientWork(0xd4c2a0e0a11d4efefdbab17521a791d0eb7dec31082d00c5ae971e3f293c7ea4)"
+    },
+    {
+      "label": "buyer: paid 25 tSATS over x402 for a signed cover quote",
+      "hash": "0x9847deb995caf85b58251bf2b511086cee2971e69a5d0be32b561a7ad35bfd42",
+      "url": "https://signet.tachibtcscan.com/tx/9847deb995caf85b58251bf2b511086cee2971e69a5d0be32b561a7ad35bfd42",
+      "status": 1
+    },
+    {
+      "label": "buyer: bought confirmation cover on 393656a7c33d…:0 until block 143",
+      "hash": "0xdd9d0846413068dc418fe63c032979112ef2570f69a7a941deb13c259ca78566",
+      "url": "https://signet.tachibtcscan.com/tx/dd9d0846413068dc418fe63c032979112ef2570f69a7a941deb13c259ca78566",
+      "status": 1
+    },
+    {
+      "label": "buyer: tried to post a 25000 sat bounty directly",
+      "hash": "0x21f1c5028847f9dd0d844b20df1539f28d2f271ba7e7c059cfdfc17cca8859e0",
+      "url": "https://signet.tachibtcscan.com/tx/21f1c5028847f9dd0d844b20df1539f28d2f271ba7e7c059cfdfc17cca8859e0",
+      "status": 0,
+      "error": "OverPerActionLimit(25000, 20000)"
+    },
+    {
+      "label": "underwriter: paid 5 tSATS over x402 for a miner inclusion quote",
+      "hash": "0xd60e492ad4ec6f023c5f0b9c5fb5cc60451e004e2e92be33a45002e54bd06b42",
+      "url": "https://signet.tachibtcscan.com/tx/d60e492ad4ec6f023c5f0b9c5fb5cc60451e004e2e92be33a45002e54bd06b42",
+      "status": 1
+    },
+    {
+      "label": "underwriter: posted bounty on 393656a7c33d…:0 (deadline block 143)",
+      "hash": "0x9e82f71d382f668043328fc7b17e122922cd07980c90fa87f6e67ad739175322",
+      "url": "https://signet.tachibtcscan.com/tx/9e82f71d382f668043328fc7b17e122922cd07980c90fa87f6e67ad739175322",
+      "status": 1
+    },
+    {
+      "label": "miner: claimed bounty #3 with a Bitcoin inclusion proof (block 141, 2 confs)",
+      "hash": "0x58ddbbb432a7018d29118bee308ffc330afbebb3ab26c99ad56f6244ddb5eecc",
+      "url": "https://signet.tachibtcscan.com/tx/58ddbbb432a7018d29118bee308ffc330afbebb3ab26c99ad56f6244ddb5eecc",
+      "status": 1
+    },
+    {
+      "label": "underwriter: policy #5 fulfilled: the covered coins moved in block 141",
+      "hash": "0xbce3ae2ec9458050b988e70bdb47b6d3005fccf6598ba1e47547a4dfe595c3cc",
+      "url": "https://signet.tachibtcscan.com/tx/bce3ae2ec9458050b988e70bdb47b6d3005fccf6598ba1e47547a4dfe595c3cc",
+      "status": 1
+    },
+    {
+      "label": "relayer: submitted a forged Bitcoin header without valid proof-of-work",
+      "hash": "0x16dacc92d83d1a4e4b7472739ea18a3af989f495d909df621eeffb8d077a2fd7",
+      "url": "https://signet.tachibtcscan.com/tx/16dacc92d83d1a4e4b7472739ea18a3af989f495d909df621eeffb8d077a2fd7",
+      "status": 0,
+      "error": "InsufficientWork(0x6e57777f51a80450468b78d20f68bf9ad841f19ab5b214aa3b74f86a9cd001b9)"
+    },
+    {
+      "label": "buyer: paid 25 tSATS over x402 for a signed cover quote",
+      "hash": "0xbe937f29797472370bc3438564ea0c96e2a26befd64e19bb57ebb2dd9fc6e660",
+      "url": "https://signet.tachibtcscan.com/tx/be937f29797472370bc3438564ea0c96e2a26befd64e19bb57ebb2dd9fc6e660",
+      "status": 1
+    },
+    {
+      "label": "buyer: bought confirmation cover on d5f9c4c6780e…:0 until block 146",
+      "hash": "0x35614da8247e6fb25648f04c41a9fffdd0f447c9765973b045fe443f8f5dfe82",
+      "url": "https://signet.tachibtcscan.com/tx/35614da8247e6fb25648f04c41a9fffdd0f447c9765973b045fe443f8f5dfe82",
+      "status": 1
+    },
+    {
+      "label": "buyer: claimed the payout of policy #6",
+      "hash": "0x5004b6feecc29a818d1865c8e4368bbc61bc4327a5725d4aea3d89752cbf4f63",
+      "url": "https://signet.tachibtcscan.com/tx/5004b6feecc29a818d1865c8e4368bbc61bc4327a5725d4aea3d89752cbf4f63",
+      "status": 1
+    }
+  ],
+  "mainnetRelay": {
+    "relay": "0xA7ad9025E57e268281913F8a274B5645Ce16eF1b",
+    "verifier": "0xE60302a037Ad7D4f4B87B0158EB205821fddb129",
+    "checkpointHeight": 978982,
+    "verifiedTx": "6b10494fde450c449510ddc6a223ddbdf42afe5b6a94c4ed88ad25e86ec13670",
+    "verified": true
+  }
+}
