@@ -1,10 +1,13 @@
 import { config as loadEnv } from "dotenv";
+import { setDefaultResultOrder } from "node:dns";
 import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 // Some networks need longer than Node's default 250ms per address attempt.
 setDefaultAutoSelectFamilyAttemptTimeout(3000);
+// Prefer IPv4: on networks with broken IPv6 routes, outbound HTTPS otherwise hangs.
+setDefaultResultOrder("ipv4first");
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 loadEnv({ path: path.join(ROOT, ".env"), quiet: true });

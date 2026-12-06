@@ -57,7 +57,12 @@ async function geminiCandidates(key: string): Promise<string[]> {
     .filter((m) => m.supportedGenerationMethods?.includes("generateContent"))
     .map((m) => m.name.replace(/^models\//, ""))
     .filter((n) => /flash/.test(n) && !/image|tts|audio|live|embedding/.test(n));
-  const rank = (n: string) => (/preview|exp/.test(n) ? 2 : 0) + (/lite/.test(n) ? 1 : 0);
+  // Measured fastest for short decisions (~1.3s); slower "thinking" models come last.
+  const preferred = ["gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-3.1-flash-lite", "gemini-3.1-flash-lite-preview"];
+  const rank = (n: string) => {
+    const i = preferred.indexOf(n);
+    return i >= 0 ? i : preferred.length + (/preview|exp/.test(n) ? 2 : 0) + (/latest/.test(n) ? 1 : 0);
+  };
   names.sort((a, b) => rank(a) - rank(b));
   if (!names.length) throw new Error("no Gemini flash model available for this key");
   return (geminiModels = names.slice(0, 5));
@@ -76,12 +81,18 @@ async function askGemini<S extends z.ZodType>(role: string, schema: S, facts: Re
   let last = "";
   for (const model of await geminiCandidates(key)) {
     for (let attempt = 0; attempt < 2; attempt++) {
-      const res = await fetch(`${GEMINI_API}/models/${model}:generateContent`, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-goog-api-key": key },
-        signal: AbortSignal.timeout(30_000),
-        body,
-      });
+      let res: Response;
+      try {
+        res = await fetch(`${GEMINI_API}/models/${model}:generateContent`, {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-goog-api-key": key },
+          signal: AbortSignal.timeout(12_000),
+          body,
+        });
+      } catch {
+        last = `${model}: timed out`;
+        break; // slow model: move on to the next one
+      }
       if (res.status === 429 || res.status >= 500) {
         last = `${model}: HTTP ${res.status}`;
         await sleep(1500 * (attempt + 1));

@@ -9,6 +9,7 @@ import { BuyerAgent } from "./agents/buyer.js";
 import { clearingRate, MinerAgent } from "./agents/miner.js";
 import { RelayerAgent } from "./agents/relayer.js";
 import { UnderwriterAgent } from "./agents/underwriter.js";
+import { btc } from "./bitcoin/rpc.js";
 import { chainForRole } from "./chain/index.js";
 import { cfg, NETWORK } from "./config.js";
 import { emit } from "./lib/events.js";
@@ -40,6 +41,10 @@ async function block() {
 
 try {
   emit("system", "start", `Inclusio demo on ${NETWORK} (contracts ${dep.contracts.InclusionEscrow!.address.slice(0, 10)}…)`);
+  // Leftover stuck transactions from earlier runs would clutter this one: confirm them first.
+  if ((await btc.rawMempool()).length) {
+    await btc.call("generatetoaddress", [1, await btc.wallet("miner").call<string>("getnewaddress")]);
+  }
   await relayer.syncOnce();
   const { rate, fees } = await clearingRate();
   emit("system", "fees", `blockspace clears at ${rate.toFixed(1)} sat/vB`, {

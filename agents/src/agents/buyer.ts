@@ -37,7 +37,15 @@ export class BuyerAgent {
   /** Broadcasts a low-fee transaction spending one of the buyer's coins. */
   async createUrgentTx(feeRate = 1): Promise<UrgentTx> {
     const wallet = this.rpc.wallet("buyer");
-    const utxos = await wallet.call<{ txid: string; vout: number; amount: number; confirmations: number }[]>("listunspent", [1]);
+    type Utxo = { txid: string; vout: number; amount: number; confirmations: number };
+    let utxos = await wallet.call<Utxo[]>("listunspent", [1]);
+    if (!utxos.length) {
+      // Demo chain housekeeping: top the buyer up from the miner's wallet and confirm it.
+      const miner = this.rpc.wallet("miner");
+      for (let i = 0; i < 3; i++) await miner.call("sendtoaddress", [await wallet.call<string>("getnewaddress"), 1]);
+      await this.rpc.call("generatetoaddress", [1, await miner.call<string>("getnewaddress")]);
+      utxos = await wallet.call<Utxo[]>("listunspent", [1]);
+    }
     const coin = utxos.sort((a, b) => b.amount - a.amount)[0];
     if (!coin) throw new Error("buyer wallet has no confirmed coins");
     const to = await this.rpc.wallet("miner").call<string>("getnewaddress");
