@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inclusio · live market</title>
+<style>
+  :root {
+    --bg: #0d0f12; --panel: #15181d; --line: #252a31; --text: #e6e8eb; --muted: #8b939e;
+    --buyer: #4cc9f0; --underwriter: #c77dff; --miner: #ffb703; --relayer: #6c9bff; --system: #8b939e;
+    --ok: #3ddc97; --bad: #ff5d73;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display: flex; align-items: baseline; gap: 16px; padding: 18px 24px; border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 20px; letter-spacing: .2px; }
+  header .tag { color: var(--muted); }
+  header .net { margin-left: auto; color: var(--muted); font-family: ui-monospace, monospace; font-size: 12px; }
+  main { display: grid; grid-template-columns: 1fr 320px; gap: 0; min-height: calc(100vh - 62px); }
+  #feed { padding: 16px 24px; overflow-y: auto; max-height: calc(100vh - 62px); }
+  aside { border-left: 1px solid var(--line); padding: 16px 18px; background: var(--panel); overflow-y: auto; max-height: calc(100vh - 62px); }
+  aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 18px 0 8px; }
+  aside h2:first-child { margin-top: 0; }
+  .stat { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+  .stat b { font-variant-numeric: tabular-nums; }
+  .addr { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); word-break: break-all; }
+  .ev { display: grid; grid-template-columns: 92px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); animation: in .25s ease-out; }
+  @keyframes in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .who { font-weight: 600; text-transform: capitalize; }
+  .who small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+  .buyer .who { color: var(--buyer); } .underwriter .who { color: var(--underwriter); }
+  .miner .who { color: var(--miner); } .relayer .who { color: var(--relayer); } .system .who { color: var(--system); }
+  .msg { word-break: break-word; }
+  .reason { color: var(--muted); margin-top: 4px; padding-left: 10px; border-left: 2px solid var(--line); }
+  .badges { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge { font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .badge.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+  .badge.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+  .badge.model { color: var(--underwriter); border-color: color-mix(in srgb, var(--underwriter) 40%, transparent); }
+  .ev.rejected { background: color-mix(in srgb, var(--bad) 7%, transparent); }
+  a { color: inherit; }
+  .empty { color: var(--muted); padding: 40px 0; text-align: center; }
+  .legend span { display: inline-block; margin-right: 10px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Inclusio</h1>
+  <span class="tag">AI agents trading Bitcoin blockspace, settled by proof-of-work on Tachi</span>
+  <span class="net" id="net"></span>
+</header>
+<main>
+  <section id="feed"><div class="empty">Waiting for agent activity… run <code>npm run demo</code> in agents/</div></section>
+  <aside>
+    <h2>Market</h2>
+    <div class="stat"><span>Transactions on chain</span><b id="s-tx">0</b></div>
+    <div class="stat"><span>Rejected by safeguards</span><b id="s-rej">0</b></div>
+    <div class="stat"><span>x402 payments</span><b id="s-x402">0</b></div>
+    <div class="stat"><span>Bitcoin blocks mined</span><b id="s-blocks">0</b></div>
+    <div class="stat"><span>Bounties paid by proof</span><b id="s-paid">0</b></div>
+    <div class="stat"><span>Model decisions</span><b id="s-model">0</b></div>
+    <h2>Agents</h2>
+    <div class="legend">
+      <span style="color:var(--buyer)">● buyer</span><span style="color:var(--underwriter)">● underwriter</span>
+      <span style="color:var(--miner)">● miner</span><span style="color:var(--relayer)">● relayer</span>
+    </div>
+    <h2>Contracts</h2>
+    <div id="contracts" class="addr">loading…</div>
+  </aside>
+</main>
+<script>
+  const feed = document.getElementById("feed");
+  const stats = { tx: 0, rej: 0, x402: 0, blocks: 0, paid: 0, model: 0 };
+  const bump = (k) => { stats[k]++; document.getElementById("s-" + k).textContent = stats[k]; };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const short = (h) => h && h.length > 18 ? h.slice(0, 10) + "…" + h.slice(-6) : h;
+
+  fetch("/deployment").then((r) => r.json()).then((d) => {
+    document.getElementById("net").textContent = d.network ? `${d.network} · chain ${d.chainId}` : "";
+    const c = d.contracts || {};
+    document.getElementById("contracts").innerHTML = Object.entries(c)
+      .map(([name, v]) => `<div style="margin-bottom:6px"><span style="color:var(--text)">${esc(name)}</span><br>${v.url ? `<a href="${esc(v.url)}" target="_blank">${esc(v.address)}</a>` : esc(v.address)}</div>`)
+      .join("") || "not deployed";
+  });
+
+  let first = true;
+  const events = new EventSource("/events");
+  events.onmessage = (m) => {
+    const e = JSON.parse(m.data);
+    if (first) { feed.innerHTML = ""; first = false; }
+    const rejected = e.tx && e.tx.status === 0;
+    const div = document.createElement("div");
+    div.className = `ev ${e.agent}${rejected ? " rejected" : ""}`;
+    const time = new Date(e.ts).toLocaleTimeString();
+    const badges = [];
+    if (e.tx) {
+      bump("tx");
+      if (rejected) bump("rej");
+      const label = rejected ? `rejected: ${e.tx.error || "reverted"}` : "confirmed";
+      const link = e.tx.url ? `<a href="${esc(e.tx.url)}" target="_blank">${esc(short(e.tx.hash))}</a>` : esc(short(e.tx.hash));
+      badges.push(`<span class="badge ${rejected ? "bad" : "ok"}">${esc(label)}</span>`, `<span class="badge">tx ${link}</span>`);
+      if (e.tx.gasUsed) badges.push(`<span class="badge">${Number(e.tx.gasUsed).toLocaleString()} gas</span>`);
+    }
+    if (e.kind === "x402") bump("x402");
+    if (e.kind === "block") bump("blocks");
+    if (e.kind === "claim" && e.agent === "miner" && !rejected) bump("paid");
+    if (e.data && e.data.decidedBy === "model") { bump("model"); badges.push(`<span class="badge model">decided by model</span>`); }
+    div.innerHTML = `
+      <div class="who">${esc(e.agent)}<small>${time}</small></div>
+      <div>
+        <div class="msg">${esc(e.message)}</div>
+        ${e.reason ? `<div class="reason">${esc(e.reason)}</div>` : ""}
+        ${badges.length ? `<div class="badges">${badges.join("")}</div>` : ""}
+      </div>`;
+    feed.prepend(div);
+  };
+</script>
+</body>
+</html>
