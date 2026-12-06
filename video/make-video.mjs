@@ -251,7 +251,9 @@ chords.forEach((c, k) => {
 });
 f.push(`[c0][c1][c2][c3]concat=n=4:v=0:a=1,aloop=loop=-1:size=${4 * 8 * 44100},atrim=0:${total.toFixed(3)},lowpass=f=1500,aecho=0.8:0.7:120:0.25,afade=t=in:d=2,afade=t=out:st=${(total - 3).toFixed(3)}:d=3[music]`);
 f.push(`[music][key]sidechaincompress=threshold=0.02:ratio=10:attack=15:release=350[ducked]`);
-f.push(`[voice][ducked][sfx]amix=inputs=3:normalize=0:duration=first,alimiter=limit=0.95[audio]`);
+// ETHGlobal asks for audio without music: MUSIC=1 adds the ambient bed back for other uses
+if (process.env.MUSIC === "1") f.push(`[voice][ducked][sfx]amix=inputs=3:normalize=0:duration=first,alimiter=limit=0.95[audio]`);
+else f.push(`[ducked]anullsink;[voice][sfx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[audio]`);
 
 const script = path.join(out, "filter.txt");
 writeFileSync(script, f.join(";\n"));
