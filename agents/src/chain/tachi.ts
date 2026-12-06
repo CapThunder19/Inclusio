@@ -151,6 +151,25 @@ export class TachiChain implements Chain {
     return (await this.spendable()).reduce((s, v) => s + BigInt(v.amount), 0n);
   }
 
+  /**
+   * Sends sats (VTXOs) to other Tachi keys. Tachi moves value through the
+   * outputs of any transaction, so this piggybacks on a cheap read-only call.
+   */
+  pay(recipients: { pubKey: string; amount: bigint }[], to: Address, data: Hex) {
+    return this.serial(async () => {
+      const sim = await this.client.evmCall({ from: this.address, to, data });
+      if (sim.status !== 1) throw new Error(`pay: carrier call fails: ${decodeRevertData(sim.return_data, sim.error)}`);
+      const gas = this.gasFor(sim.gas_used);
+      const extra = recipients.map((r) => ({ owner: r.pubKey, amount: r.amount }));
+      return this.send(
+        (inputs, outputs, nonce) => buildCallTx({ inputs, outputs, pubKey: this.pubHex, nonce, gasLimit: gas, gasPrice: 1n, to, data }),
+        gas,
+        undefined,
+        extra,
+      );
+    });
+  }
+
   // -------------------------------------------------------------------
 
   private gasFor(simulated: number): bigint {
@@ -167,8 +186,10 @@ export class TachiChain implements Chain {
     build: (inputs: string[], outputs: { owner: string; amount: bigint }[], nonce: bigint) => EVMTx,
     gasLimit: bigint,
     simError?: string,
+    extraOutputs: { owner: string; amount: bigint }[] = [],
   ): Promise<TxResult> {
-    const fee = maxGasFeeSats({ gasLimit, gasPrice: 1n });
+    const extra = extraOutputs.reduce((s, o) => s + o.amount, 0n);
+    const fee = maxGasFeeSats({ gasLimit, gasPrice: 1n }) + extra;
     const coins = (await this.spendable()).sort((a, b) => b.amount - a.amount);
     const inputs: string[] = [];
     let total = 0n;
@@ -180,7 +201,7 @@ export class TachiChain implements Chain {
     if (total < fee) {
       throw new Error(`${this.label}: needs ${fee} sats for gas, has ${total}. Fund ${this.pubHex} on Tachi Signet.`);
     }
-    const outputs = total > fee ? [{ owner: this.pubHex, amount: total - fee }] : [];
+    const outputs = [...extraOutputs, ...(total > fee ? [{ owner: this.pubHex, amount: total - fee }] : [])];
     const nonce = await this.client.getEvmNonce(this.pubHex);
     const signed = await signEVMTx(build(inputs, outputs, nonce), (h) => schnorr.sign(h, this.priv));
     const rawHash = await evmTxHash(signed);
