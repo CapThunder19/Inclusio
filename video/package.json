@@ -1,0 +1,11 @@
+{
+  "name": "inclusio-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render": "node make-video.mjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "^26.0.0"
+  }
+}

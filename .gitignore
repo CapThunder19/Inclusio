@@ -30,3 +30,6 @@ Thumbs.db
 # local run artifacts
 deployments/local.json
 runs/
+
+# rendered video output
+video/out/

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inclusio video scene</title>
+<style>
+  :root {
+    --bg: #0b0d10; --panel: #13161b; --line: #232831; --text: #e8eaed; --muted: #8b939e;
+    --buyer: #4cc9f0; --underwriter: #c77dff; --miner: #ffb703; --relayer: #6c9bff; --system: #9aa3ad;
+    --ok: #3ddc97; --bad: #ff5d73; --accent: #f7931a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--text);
+    font: 26px/1.4 "Segoe UI", ui-sans-serif, system-ui, sans-serif; }
+  .card { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 180px; }
+  .card h1 { font-size: 120px; margin: 0 0 10px; letter-spacing: -2px; }
+  .card h1 span { color: var(--accent); }
+  .card h2 { font-size: 56px; margin: 0 0 30px; font-weight: 600; }
+  .card p { font-size: 40px; color: var(--muted); margin: 10px 0; max-width: 1500px; }
+  .card p b { color: var(--text); }
+  .card .kicker { color: var(--accent); font-size: 30px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 18px; }
+  .card table { border-collapse: collapse; font-size: 28px; margin-top: 10px; }
+  .card td { padding: 6px 28px 6px 0; border-bottom: 1px solid var(--line); }
+  .card td.num { text-align: right; font-variant-numeric: tabular-nums; color: var(--ok); }
+  .card img { max-width: 100%; max-height: 780px; border: 1px solid var(--line); border-radius: 10px; }
+  .mono { font-family: Consolas, ui-monospace, monospace; }
+  #live { position: absolute; inset: 0; display: grid; grid-template-columns: 1.25fr 1fr; }
+  header { position: absolute; top: 0; left: 0; right: 0; height: 84px; display: flex; align-items: center; gap: 22px;
+    padding: 0 40px; border-bottom: 1px solid var(--line); background: #0e1115; z-index: 2; }
+  header b { font-size: 34px; } header .tag { color: var(--muted); font-size: 24px; } header .net { margin-left: auto; color: var(--muted); font-size: 22px; }
+  #feed { padding: 104px 34px 30px 40px; overflow: hidden; }
+  .ev { display: grid; grid-template-columns: 170px 1fr; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 23px; }
+  .ev.new { background: linear-gradient(90deg, rgba(247,147,26,.12), transparent 70%); }
+  .ev.bad { background: linear-gradient(90deg, rgba(255,93,115,.16), transparent 70%); }
+  .who { font-weight: 700; text-transform: capitalize; }
+  .buyer .who { color: var(--buyer); } .underwriter .who { color: var(--underwriter); } .miner .who { color: var(--miner); }
+  .relayer .who { color: var(--relayer); } .system .who { color: var(--system); }
+  .reason { color: var(--muted); font-size: 20px; margin-top: 4px; border-left: 3px solid var(--line); padding-left: 10px; }
+  .badges { margin-top: 6px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge { font-size: 17px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .badge.ok { color: var(--ok); border-color: rgba(61,220,151,.5); } .badge.bad { color: var(--bad); border-color: rgba(255,93,115,.55); }
+  .badge.model { color: var(--underwriter); border-color: rgba(199,125,255,.55); }
+  aside { padding: 104px 40px 30px 34px; border-left: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; }
+  .step { color: var(--accent); font-size: 22px; letter-spacing: .12em; text-transform: uppercase; }
+  .caption { font-size: 44px; line-height: 1.25; font-weight: 600; margin: 14px 0 18px; }
+  .sub { font-size: 27px; color: var(--muted); }
+  .stats { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 26px; font-size: 22px; }
+  .stats div { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--line); padding: 4px 0; }
+  .stats b { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const short = (h) => (h && h.length > 20 ? h.slice(0, 10) + "…" + h.slice(-6) : h);
+
+  function evRow(e, isNew) {
+    const bad = e.tx && e.tx.status === 0;
+    const badges = [];
+    if (e.tx) {
+      badges.push(`<span class="badge ${bad ? "bad" : "ok"}">${bad ? "rejected on chain: " + esc(e.tx.error || "reverted") : "confirmed on Tachi"}</span>`);
+      badges.push(`<span class="badge mono">tx ${esc(short(e.tx.hash))}</span>`);
+      if (e.tx.gasUsed) badges.push(`<span class="badge">${Number(e.tx.gasUsed).toLocaleString("en-US")} gas</span>`);
+    }
+    if (e.data && e.data.decidedBy === "model") badges.push(`<span class="badge model">decided by AI model</span>`);
+    return `<div class="ev ${esc(e.agent)}${bad ? " bad" : isNew ? " new" : ""}">
+      <div class="who">${esc(e.agent)}</div>
+      <div><div>${esc(e.message)}</div>${e.reason ? `<div class="reason">${esc(e.reason.slice(0, 260))}</div>` : ""}
+      ${badges.length ? `<div class="badges">${badges.join("")}</div>` : ""}</div></div>`;
+  }
+
+  // scene = { type: "card", html } | { type: "live", events, newCount, step, caption, sub, stats, network }
+  window.render = (scene) => {
+    const root = document.getElementById("root");
+    if (scene.type === "card") {
+      root.innerHTML = `<div class="card">${scene.html}</div>`;
+      return;
+    }
+    const shown = scene.events.slice(-8).reverse();
+    const s = scene.stats;
+    root.innerHTML = `
+      <header><b>Inclusio</b><span class="tag">AI agents trading Bitcoin blockspace, settled by proof-of-work</span>
+        <span class="net">${esc(scene.network)}</span></header>
+      <div id="live">
+        <section id="feed">${shown.map((e, i) => evRow(e, i < scene.newCount)).join("")}</section>
+        <aside>
+          <div class="step">${esc(scene.step)}</div>
+          <div class="caption">${esc(scene.caption)}</div>
+          <div class="sub">${esc(scene.sub || "")}</div>
+          <div class="stats">
+            <div><span>Tachi transactions</span><b>${s.tx}</b></div>
+            <div><span>Rejected by safeguards</span><b>${s.rej}</b></div>
+            <div><span>x402 payments</span><b>${s.x402}</b></div>
+            <div><span>Bitcoin blocks mined</span><b>${s.blocks}</b></div>
+            <div><span>Bounties paid by proof</span><b>${s.paid}</b></div>
+            <div><span>AI decisions</span><b>${s.model}</b></div>
+          </div>
+        </aside>
+      </div>`;
+  };
+</script>
+</body>
+</html>
