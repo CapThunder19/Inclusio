@@ -180,7 +180,7 @@ x402 flow: `GET /quote` → `402` with {amount, token, payTo, nonce}. The buyer 
 
 ## 9. Status
 
-Done and tested locally (Hardhat node + Bitcoin regtest), with every deploy simulated on live Tachi Signet. Remaining: fund the deployer key, deploy and run on Signet (CP1.3, CP2.3 on Signet), fill the README with `npm run readme`, record the video (CP5.4) and submit.
+Deployed and demoed on Tachi Signet (all addresses and transactions are in the README), including real mainnet headers verified on chain. Remaining: record the video (CP5.4) and submit.
 
 ## 10. Open inputs needed
 - [ ] Exact submission deadline (sets the phase timeline)
