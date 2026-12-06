@@ -5,7 +5,14 @@ import { btc, type BitcoinRpc } from "../bitcoin/rpc.js";
 import { emit } from "../lib/events.js";
 import type { Market } from "../lib/market.js";
 import { paidFetch } from "../lib/x402.js";
+import { decide } from "../lib/reasoner.js";
+import { z } from "zod";
 import type { QuoteResponse } from "./underwriter.js";
+
+const CoverDecision = z.object({
+  accept: z.boolean().describe("buy this cover"),
+  reason: z.string(),
+});
 
 export interface UrgentTx {
   txid: string;
@@ -89,13 +96,35 @@ export class BuyerAgent {
     if (getAddress(q.buyer) !== getAddress(this.market.me) || q.prevTxid.toLowerCase() !== reverseHex(tx.prevTxid)) {
       throw new Error("quote does not cover our coins");
     }
-    if (q.premium > maxPremium) {
-      emit("buyer", "decision", `declined quote: premium ${q.premium} above our ceiling of ${maxPremium}`);
-      return undefined;
-    }
-    emit("buyer", "decision", `accepting cover: premium ${q.premium} sats for a ${q.payout} sat payout`, {
-      reason: `the premium is ${((Number(q.premium) / Number(q.payout)) * 100).toFixed(1)}% of the payout and within the ${maxPremium} sat ceiling`,
-    });
+    const { rate: clearing } = await clearingRate();
+    const pct = (Number(q.premium) / Number(q.payout)) * 100;
+    const d = await decide(
+      "buyer agent: you must get this transaction confirmed before the deadline; missing it costs you the payout amount",
+      CoverDecision,
+      {
+        transaction: { vsize: tx.vsize, feeRate: tx.feeRate, marketClearingRate: clearing },
+        deadlineBlocks,
+        cover: { premium: q.premium, payout: q.payout, premiumPercentOfPayout: pct.toFixed(1), underwriterPricing: body.reason },
+        underwriterTrackRecord: { fulfilled: best.successes, paidOut: best.failures },
+        ownerPremiumCeiling: maxPremium,
+      },
+      () => ({
+        value: { accept: q.premium <= maxPremium, reason: "" },
+        reason:
+          q.premium <= maxPremium
+            ? `the premium is ${pct.toFixed(1)}% of the payout and within the ${maxPremium} sat ceiling`
+            : `premium ${q.premium} is above the ${maxPremium} sat ceiling`,
+      }),
+    );
+    // The model may decline, but never accept above the owner's ceiling.
+    const accept = d.value.accept && q.premium <= maxPremium;
+    emit(
+      "buyer",
+      "decision",
+      accept ? `accepting cover: premium ${q.premium} sats for a ${q.payout} sat payout` : `declining cover quote (premium ${q.premium} sats)`,
+      { reason: d.reason, data: { decidedBy: d.by } },
+    );
+    if (!accept) return undefined;
     const r = await this.market.buyCover(q, body.signature as Hex, { allowRevert: true });
     emit("buyer", "cover", `bought confirmation cover on ${tx.prevTxid.slice(0, 12)}…:${tx.prevVout} until block ${q.deadlineHeight}`, { result: r });
     const id = (await this.market.policyCount()) - 1n;

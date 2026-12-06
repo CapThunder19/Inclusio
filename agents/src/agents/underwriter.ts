@@ -7,7 +7,15 @@ import { cfg } from "../config.js";
 import { emit } from "../lib/events.js";
 import type { Market, Quote } from "../lib/market.js";
 import { paidFetch, x402Server } from "../lib/x402.js";
+import { decide } from "../lib/reasoner.js";
+import { z } from "zod";
 import { bountyFor, clearingRate } from "./miner.js";
+
+const EscalationDecision = z.object({
+  postBountyNow: z.boolean().describe("pay a miner bounty now rather than wait another block"),
+  bountySats: z.number().int().describe("bounty amount in sats, within the allowed range"),
+  reason: z.string(),
+});
 
 export interface QuoteRequest {
   buyer: Address;
@@ -162,11 +170,40 @@ export class UnderwriterAgent {
       this.escalated.add(p.id.toString());
       try {
         const q = await this.minerQuote(pending.vsize, pending.feeRate);
-        emit("underwriter", "decision", `escalating policy #${p.id}: ${blocksLeft} blocks left, posting a ${q.body.bounty} sat bounty`, {
-          reason: `cheaper to pay a miner ${q.body.bounty} sats now than risk the ${p.payout} sat payout. Miner quote: ${q.body.reason}`,
-          data: { quotePaid: q.paid?.amount.toString(), quoteTx: q.paid?.url ?? q.paid?.txHash },
+        const minBounty = q.body.bounty;
+        const maxBounty = Math.max(minBounty, Math.floor(Number(p.payout) / 2));
+        const d = await decide(
+          "underwriter agent: you lose the payout if the covered coins have not moved by the deadline block; a bounty is paid only if a miner proves inclusion",
+          EscalationDecision,
+          {
+            blocksLeftUntilDeadline: blocksLeft,
+            payoutAtRisk: p.payout,
+            pendingTransaction: { vsize: pending.vsize, feeRate: pending.feeRate },
+            minerQuote: { bounty: minBounty, minerReasoning: q.body.reason },
+            allowedBountyRange: [minBounty, maxBounty],
+          },
+          () => ({
+            value: { postBountyNow: true, bountySats: minBounty, reason: "" },
+            reason: `cheaper to pay a miner ${minBounty} sats now than risk the ${p.payout} sat payout. Miner quote: ${q.body.reason}`,
+          }),
+        );
+        // Rules bound the model: never below the miner's ask, never above half the payout,
+        // and with one block left the bounty is posted regardless.
+        const post = d.value.postBountyNow || blocksLeft <= 1;
+        if (!post) {
+          this.escalated.delete(p.id.toString());
+          emit("underwriter", "decision", `holding policy #${p.id}: ${blocksLeft} blocks left, not paying a miner yet`, {
+            reason: d.reason,
+            data: { decidedBy: d.by },
+          });
+          continue;
+        }
+        const bounty = Math.min(maxBounty, Math.max(minBounty, Math.round(d.value.bountySats)));
+        emit("underwriter", "decision", `escalating policy #${p.id}: ${blocksLeft} blocks left, posting a ${bounty} sat bounty`, {
+          reason: d.reason,
+          data: { decidedBy: d.by, quotePaid: q.paid?.amount.toString(), quoteTx: q.paid?.url ?? q.paid?.txHash },
         });
-        const r = await this.market.postBounty(p.prevTxid, p.prevVout, p.deadlineHeight, BigInt(q.body.bounty));
+        const r = await this.market.postBounty(p.prevTxid, p.prevVout, p.deadlineHeight, BigInt(bounty));
         emit("underwriter", "bounty", `posted bounty on ${prevDisplay.slice(0, 12)}…:${p.prevVout} (deadline block ${p.deadlineHeight})`, { result: r });
       } catch (err) {
         this.escalated.delete(p.id.toString());

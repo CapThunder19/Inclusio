@@ -15,10 +15,12 @@
     "mine-once": "tsx src/tools/mine-once.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "@noble/curves": "^2.4.0",
     "@tachibtc/tachi-sdk-ts": "^0.3.0",
     "dotenv": "^18.0.10",
-    "viem": "^2.58.10"
+    "viem": "^2.58.10",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
