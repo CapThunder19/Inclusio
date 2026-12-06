@@ -10,7 +10,9 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { createHash } from "node:crypto";
 import puppeteer from "puppeteer-core";
+import { speak } from "./tts.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
@@ -76,10 +78,31 @@ const beats = [
   { ch: 9, step: "Other outcome", match: (e) => e.agent === "buyer" && e.kind === "claim", caption: "If nobody mines it in time, the buyer is paid out automatically", secs: 7, cam: ROW },
 ];
 
-const card = (html, secs, cam = WIDE) => ({ secs, cam, scene: { type: "card", html } });
+// Voice-over line for each beat (keyed by its caption).
+const SAY = {
+  "Live Bitcoin mainnet fees set the price of blockspace": "Here's a real run on Tachi Signet. Live Bitcoin mainnet fees set the clearing price for blockspace.",
+  "A time-critical transaction underpays the market": "Our buyer has an urgent transaction, and it pays just one sat per byte.",
+  "The miner agent leaves it out of its block": "So the miner agent leaves it out of the block. It's stuck.",
+  "The buyer agent finds an underwriter in the on-chain agent registry": "The buyer agent discovers an underwriter in the on-chain agent registry.",
+  "The underwriter agent prices the risk": "The underwriter prices the risk, and budgets for a miner bounty if things get tight.",
+  "The buyer pays for the signed quote over x402": "The buyer pays for that quote over x402, settled right on Tachi.",
+  "The buyer's AI decides the cover is worth it": "Now Gemini makes the call. The cover is worth it.",
+  "Confirmation cover bought on Tachi": "Cover is bought, and the fifty thousand sat payout is locked as collateral.",
+  "Rejected on chain: the agent tried to exceed its owner's limit": "Watch this. The agent tries to overspend, and the SpendGuard contract rejects it, on chain. Its owner's limit can't be bypassed.",
+  "Three blocks before the deadline, the underwriter hires a miner": "Three blocks before the deadline, the underwriter goes shopping for a miner, again over x402.",
+  "The underwriter's AI escalates instead of risking the payout": "Its AI decides: pay a small bounty now, instead of risking the full payout.",
+  "Bounty posted: an escrow job judged by a Bitcoin proof": "The bounty is an escrow job, judged by a Bitcoin proof, not by a person.",
+  "The miner includes the transaction: the bounty covers the fee gap": "The miner includes the transaction, because the bounty covers the fee gap.",
+  "Paid by proof: Tachi verifies Bitcoin itself": "Then it claims the bounty with a merkle proof. Tachi checks the proof of work, the inclusion, and the miner's tag.",
+  "The policy settles by proof, collateral back to the underwriter": "The policy settles by proof. And reputation comes only from proofs, never from reviews.",
+  "A forged Bitcoin header is rejected on chain": "A forged block header? Rejected. No proof of work, no payout.",
+  "If nobody mines it in time, the buyer is paid out automatically": "And if nobody mines it in time, the buyer gets paid out, automatically.",
+};
+
+const card = (html, secs, cam = WIDE, say) => ({ secs, cam, say, scene: { type: "card", html } });
 const scenes = [];
-scenes.push(card(`<div class="kicker">ETHGlobal Agentic Markets · Tachi track</div><h1>Inclusio<span>.</span></h1><h2>A blockspace market for AI agents on Bitcoin</h2><p>Settled by <b>Bitcoin's own proof-of-work</b>, verified on <b>Tachi</b>.</p>`, 6));
-scenes.push(card(`<div class="kicker">The problem</div><h2>When Bitcoin fees spike, urgent transactions get stuck.</h2><p>Vault exits, Lightning channel closes, loan repayments: missing the deadline costs real money.</p><p>Today the fix is a <b>centralized accelerator</b> you pay off-chain and have to trust.</p>`, 7));
+scenes.push(card(`<div class="kicker">ETHGlobal Agentic Markets · Tachi track</div><h1>Inclusio<span>.</span></h1><h2>A blockspace market for AI agents on Bitcoin</h2><p>Settled by <b>Bitcoin's own proof-of-work</b>, verified on <b>Tachi</b>.</p>`, 6, { z: 1.12, cx: 0.4, cy: 0.45 }, "This is Inclusio. A blockspace market for AI agents on Bitcoin, where every payout is settled by Bitcoin's own proof of work, on Tachi."));
+scenes.push(card(`<div class="kicker">The problem</div><h2>When Bitcoin fees spike, urgent transactions get stuck.</h2><p>Vault exits, Lightning channel closes, loan repayments: missing the deadline costs real money.</p><p>Today the fix is a <b>centralized accelerator</b> you pay off-chain and have to trust.</p>`, 7, WIDE, "When Bitcoin fees spike, urgent transactions get stuck. Vault exits. Lightning channel closes. Loan repayments. Today, the only fix is a centralized accelerator you have to trust."));
 scenes.push(card(`<div class="kicker">How Inclusio works</div><h2>An open market between agents. Bitcoin decides who gets paid.</h2>
   <div class="flow">
     <div class="node buyer"><div class="t">Buyer agent</div><div class="d">needs a tx confirmed by block N</div></div>
@@ -87,7 +110,7 @@ scenes.push(card(`<div class="kicker">How Inclusio works</div><h2>An open market
     <div class="node miner"><div class="t">Miner agent</div><div class="d">includes it for a bounty</div></div>
   </div>
   <div class="flow" style="margin:0"><div class="arrow">pays over x402 →</div><div class="arrow">hires with a bounty →</div><div class="arrow">↓ mines &amp; proves</div></div>
-  <div class="chain">Payouts are released only by a <b>Bitcoin proof verified on Tachi</b>: block headers, proof-of-work, merkle inclusion, coinbase tag</div>`, 9));
+  <div class="chain">Payouts are released only by a <b>Bitcoin proof verified on Tachi</b>: block headers, proof-of-work, merkle inclusion, coinbase tag</div>`, 9, WIDE, "Inclusio turns this into an open market. A buyer agent insures its transaction. An underwriter agent sells that cover, and hires a miner when fees rise. And the miner only gets paid with a Bitcoin proof, verified on Tachi."));
 
 let cursor = 0;
 let claimUrl;
@@ -97,25 +120,28 @@ for (const beat of beats) {
   cursor = idx + 1;
   seenLeaving = false;
   const ev = events[idx];
-  scenes.push({
-    secs: beat.secs,
-    cam: beat.cam,
-    scene: {
-      type: "live", events: events.slice(0, idx + 1).filter(visible), newCount: 1, step: beat.step, caption: beat.caption,
-      sub: beat.sub ?? ev.reason ?? "", stats: statsUpTo(idx), network: "Tachi Signet · live run",
-      chapters: CHAPTERS, chapterIndex: beat.ch,
-    },
-  });
+  const base = {
+    type: "live", step: beat.step, caption: beat.caption, sub: beat.sub ?? ev.reason ?? "",
+    network: "Tachi Signet · live run", chapters: CHAPTERS, chapterIndex: beat.ch,
+  };
+  // "before" frame: the caption arrives first, then the new row pops in (quick dissolve)
+  seenLeaving = false;
+  scenes.push({ secs: 0.9, cam: { ...beat.cam, z: 1 + (beat.cam.z - 1) * 0.3 }, pre: true,
+    scene: { ...base, events: events.slice(0, idx).filter(visible), newCount: 0, stats: statsUpTo(idx - 1) } });
+  seenLeaving = false;
+  scenes.push({ secs: beat.secs, cam: beat.cam, say: SAY[beat.caption],
+    scene: { ...base, events: events.slice(0, idx + 1).filter(visible), newCount: 1, stats: statsUpTo(idx) } });
   if (beat.explorer && ev.tx?.url) claimUrl = ev.tx.url;
 }
 
 const m = dep.mainnetRelay;
 if (m) {
-  scenes.push(card(`<div class="kicker">Not just a test chain</div><h2>Real Bitcoin mainnet, verified on Tachi</h2><p>A mainnet-rules relay accepted <b>7 live mainnet headers</b> after block ${m.checkpointHeight}: proof-of-work and difficulty checked on chain.</p><p>Then proved a real mainnet transaction with a merkle proof at 6 confirmations:</p><p class="mono" style="font-size:28px">${m.verifiedTx}</p>`, 8));
+  scenes.push(card(`<div class="kicker">Not just a test chain</div><h2>Real Bitcoin mainnet, verified on Tachi</h2><p>A mainnet-rules relay accepted <b>7 live mainnet headers</b> after block ${m.checkpointHeight}: proof-of-work and difficulty checked on chain.</p><p>Then proved a real mainnet transaction with a merkle proof at 6 confirmations:</p><p class="mono" style="font-size:28px">${m.verifiedTx}</p>`, 8, WIDE, "And this isn't just a test chain. Real Bitcoin mainnet headers, and a real mainnet transaction, verified on Tachi."));
 }
 const rows = Object.entries(dep.contracts).map(([n, c]) => `<tr><td>${n}</td><td class="mono" style="color:#8b939e">${c.address}</td><td class="num">${Number(c.gasUsed).toLocaleString("en-US")} gas</td></tr>`).join("");
-scenes.push(card(`<div class="kicker">Deployed on Tachi Signet</div><h2>11 contracts, every deploy under Tachi's 1,000,000 gas limit</h2><table>${rows}</table>`, 8, { z: 1.05, cx: 0.5, cy: 0.55 }));
-scenes.push(card(`<h1>Inclusio<span>.</span></h1><h2>Agents buy Bitcoin blockspace. Bitcoin proves who delivered.</h2><p>x402 payments · ERC-8004 discovery · ERC-8183-style escrow · on-chain guardrails · AI decisions</p><p class="mono" style="color:#e8eaed">${REPO}</p>`, 8));
+scenes.push(card(`<div class="kicker">Deployed on Tachi Signet</div><h2>11 contracts, every deploy under Tachi's 1,000,000 gas limit</h2><table>${rows}</table>`, 8, { z: 1.05, cx: 0.5, cy: 0.55 }, "Eleven contracts on Tachi Signet, every one under the one million gas limit."));
+scenes.push(card(`<h1>Inclusio<span>.</span></h1><h2>Agents buy Bitcoin blockspace. Bitcoin proves who delivered.</h2><p>x402 payments · ERC-8004 discovery · ERC-8183-style escrow · on-chain guardrails · AI decisions</p><p class="mono" style="color:#e8eaed">${REPO}</p>`, 8, { z: 1.1, cx: 0.4, cy: 0.45 }, "Inclusio. Agents buy Bitcoin blockspace, and Bitcoin proves who delivered."));
+
 
 // ---- render stills
 const chrome = ["C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"].find(existsSync);
@@ -128,9 +154,9 @@ if (claimUrl) {
     await new Promise((r) => setTimeout(r, 4000));
     const shot = path.join(out, "explorer.png");
     await page.screenshot({ path: shot });
-    const at = scenes.findIndex((s) => s.scene.caption?.startsWith("Paid by proof")) + 1;
+    const at = scenes.findIndex((s) => s.scene.caption?.startsWith("Paid by proof") && !s.pre) + 1;
     const img = `data:image/png;base64,${readFileSync(shot).toString("base64")}`;
-    scenes.splice(at, 0, card(`<div class="kicker">On the Tachi explorer</div><img src="${img}"><p style="font-size:26px" class="mono">${claimUrl}</p>`, 7, { z: 1.32, cx: 0.45, cy: 0.42 }));
+    scenes.splice(at, 0, card(`<div class="kicker">On the Tachi explorer</div><img src="${img}"><p style="font-size:26px" class="mono">${claimUrl}</p>`, 5, { z: 1.32, cx: 0.45, cy: 0.42 }, "Here it is on the Tachi explorer. Confirmed."));
   } catch (err) {
     console.log(`explorer screenshot skipped: ${err.message}`);
   }
@@ -147,42 +173,90 @@ for (const [i, s] of scenes.entries()) {
 }
 await browser.close();
 
+// ---- voice-over (cached per line, so re-renders do not call the API again)
+const voiceDir = path.join(out, "voice");
+mkdirSync(voiceDir, { recursive: true });
+const probe = (f) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString().trim());
+for (const s of scenes) {
+  if (!s.say) continue;
+  const file = path.join(voiceDir, `${createHash("sha1").update(`${process.env.TTS_VOICE ?? "Charon"}|${s.say}`).digest("hex").slice(0, 16)}.wav`);
+  if (!existsSync(file)) {
+    process.stdout.write(`voice: ${s.say.slice(0, 60)}…\n`);
+    await speak(s.say, file);
+  }
+  s.voice = file;
+  s.voiceSecs = probe(file);
+}
+
+// ---- timing: each scene lasts as long as its line (plus a breath)
+const MAIN_X = 0.5; // cut transition
+const PRE_X = 0.3; // row pop-in dissolve
+scenes.forEach((s, i) => {
+  s.x = i === 0 ? 0 : s.pre ? MAIN_X : scenes[i - 1].pre ? PRE_X : MAIN_X; // transition INTO this scene
+});
+scenes.forEach((s, i) => {
+  if (!s.voiceSecs) return;
+  const prev = scenes[i - 1];
+  const head = prev?.pre ? prev.secs - s.x : 0; // voice starts during the "before" frame
+  s.secs = Math.max(2.5, s.voiceSecs + 0.7 - head);
+});
+let t = 0;
+scenes.forEach((s, i) => {
+  s.start = i === 0 ? 0 : t - s.x;
+  t = s.start + s.secs;
+});
+const total = t;
+scenes.forEach((s, i) => {
+  if (s.voice) s.voiceAt = (scenes[i - 1]?.pre ? scenes[i - 1].start : s.start) + 0.2;
+});
+
 // ---- edit with ffmpeg
-const transitions = ["fade", "smoothleft", "fade", "wipeleft", "fadeblack", "smoothup", "fade", "slideleft"];
-const total = scenes.reduce((a, s) => a + s.secs, 0) - XFADE * (scenes.length - 1);
+const cuts = ["fade", "smoothleft", "slideup", "wipeleft", "fadeblack", "smoothright", "circleopen", "slideleft"];
 const f = [];
 scenes.forEach((s, i) => {
-  const n = Math.round(s.secs * FPS);
+  const n = Math.max(2, Math.round(s.secs * FPS));
   const { z, cx, cy } = s.cam;
-  // eased push-in toward (cx, cy), on a 2x upscale for smooth sub-pixel motion
   const zoom = `1+(${z}-1)*(1-cos(PI*on/${n}))/2`;
-  f.push(
-    `[${i}:v]scale=3840:2160,zoompan=z='${zoom}':x='max(0,min(iw-iw/zoom,iw*${cx}-iw/zoom/2))':y='max(0,min(ih-ih/zoom,ih*${cy}-ih/zoom/2))':d=${n}:s=1920x1080:fps=${FPS},setsar=1,format=yuv420p[v${i}]`,
-  );
+  f.push(`[${i}:v]scale=3840:2160,zoompan=z='${zoom}':x='max(0,min(iw-iw/zoom,iw*${cx}-iw/zoom/2))':y='max(0,min(ih-ih/zoom,ih*${cy}-ih/zoom/2))':d=${n}:s=1920x1080:fps=${FPS},setsar=1,format=yuv420p[v${i}]`);
 });
 let prev = "v0";
-let offset = 0;
+let cutNo = 0;
 for (let i = 1; i < scenes.length; i++) {
-  offset += scenes[i - 1].secs - XFADE;
-  const t = transitions[i % transitions.length];
-  f.push(`[${prev}][v${i}]xfade=transition=${t}:duration=${XFADE}:offset=${offset.toFixed(3)}[x${i}]`);
+  const s = scenes[i];
+  const type = s.x === PRE_X ? "fade" : cuts[cutNo++ % cuts.length];
+  f.push(`[${prev}][v${i}]xfade=transition=${type}:duration=${s.x}:offset=${s.start.toFixed(3)}[x${i}]`);
   prev = `x${i}`;
 }
-// orange progress bar along the bottom
 f.push(`color=c=0xf7931a:s=1920x6:r=${FPS}:d=${total.toFixed(3)}[bar]`);
 f.push(`[${prev}][bar]overlay=x='-W+W*t/${total.toFixed(3)}':y=H-6:shortest=1[video]`);
-// ambient music bed: four soft chords (C, Am, F, G), looped, filtered, faded
+
+// audio: voice lines, whooshes on cuts, music ducked under the voice
+const voiced = scenes.filter((s) => s.voice);
+const voiceInputBase = scenes.length;
+voiced.forEach((s, k) => {
+  const ms = Math.round(s.voiceAt * 1000);
+  f.push(`[${voiceInputBase + k}:a]aresample=44100,aformat=channel_layouts=stereo,volume=1.6,adelay=${ms}|${ms}[vo${k}]`);
+});
+f.push(`${voiced.map((_, k) => `[vo${k}]`).join("")}amix=inputs=${voiced.length}:normalize=0:duration=longest,apad=whole_dur=${total.toFixed(3)},atrim=0:${total.toFixed(3)},asplit=2[voice][key]`);
+const whooshAt = scenes.filter((s, i) => i > 0 && s.x === MAIN_X).map((s) => s.start);
+whooshAt.forEach((at, k) => {
+  const ms = Math.max(0, Math.round((at - 0.15) * 1000));
+  f.push(`anoisesrc=d=0.6:c=pink:r=44100:a=0.5,highpass=f=500,lowpass=f=6000,afade=t=in:d=0.25,afade=t=out:st=0.25:d=0.35,aformat=channel_layouts=stereo,volume=0.35,adelay=${ms}|${ms}[w${k}]`);
+});
+f.push(`${whooshAt.map((_, k) => `[w${k}]`).join("")}amix=inputs=${whooshAt.length}:normalize=0:duration=longest,apad=whole_dur=${total.toFixed(3)},atrim=0:${total.toFixed(3)}[sfx]`);
 const chords = [[130.81, 196.0, 261.63, 329.63], [110.0, 164.81, 220.0, 261.63], [87.31, 174.61, 220.0, 261.63], [98.0, 146.83, 196.0, 246.94]];
 chords.forEach((c, k) => {
   const expr = c.map((hz, j) => `${(0.9 - j * 0.15).toFixed(2)}*sin(2*PI*${hz}*t)`).join("+");
-  f.push(`aevalsrc='0.045*(${expr})*(0.8+0.2*sin(2*PI*0.25*t))':s=44100:d=8,afade=t=in:d=1.5,afade=t=out:st=6.5:d=1.5[c${k}]`);
+  f.push(`aevalsrc='0.06*(${expr})*(0.8+0.2*sin(2*PI*0.25*t))|0.06*(${expr})*(0.8+0.2*sin(2*PI*0.25*t+1))':s=44100:d=8,afade=t=in:d=1.5,afade=t=out:st=6.5:d=1.5[c${k}]`);
 });
-f.push(`[c0][c1][c2][c3]concat=n=4:v=0:a=1,aloop=loop=-1:size=${4 * 8 * 44100},atrim=0:${total.toFixed(3)},lowpass=f=1400,aecho=0.8:0.7:120:0.25,afade=t=in:d=2,afade=t=out:st=${(total - 3).toFixed(3)}:d=3[audio]`);
+f.push(`[c0][c1][c2][c3]concat=n=4:v=0:a=1,aloop=loop=-1:size=${4 * 8 * 44100},atrim=0:${total.toFixed(3)},lowpass=f=1500,aecho=0.8:0.7:120:0.25,afade=t=in:d=2,afade=t=out:st=${(total - 3).toFixed(3)}:d=3[music]`);
+f.push(`[music][key]sidechaincompress=threshold=0.02:ratio=10:attack=15:release=350[ducked]`);
+f.push(`[voice][ducked][sfx]amix=inputs=3:normalize=0:duration=first,alimiter=limit=0.95[audio]`);
 
 const script = path.join(out, "filter.txt");
 writeFileSync(script, f.join(";\n"));
-const mp4 = path.join(out, process.env.VIDEO_NAME ?? "inclusio-demo-edited.mp4");
-const inputs = stills.flatMap((s) => ["-i", s]);
+const mp4 = path.join(out, process.env.VIDEO_NAME ?? "inclusio-demo-voice.mp4");
+const inputs = [...stills.flatMap((s) => ["-i", s]), ...voiced.flatMap((s) => ["-i", s.voice])];
 execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...inputs, "-/filter_complex", script, "-map", "[video]", "-map", "[audio]",
-  "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-t", total.toFixed(3), mp4], { stdio: "inherit" });
-console.log(`wrote ${mp4} (${scenes.length} scenes, ${total.toFixed(0)}s)`);
+  "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", total.toFixed(3), mp4], { stdio: "inherit" });
+console.log(`wrote ${mp4} (${scenes.length} shots, ${total.toFixed(1)}s, ${voiced.length} voice lines)`);
