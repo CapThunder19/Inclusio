@@ -12,7 +12,22 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--text);
     font: 26px/1.4 "Segoe UI", ui-sans-serif, system-ui, sans-serif; }
-  .card { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 180px; }
+  .card { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 180px;
+    background: radial-gradient(1200px 700px at 85% 10%, rgba(247,147,26,.16), transparent 60%),
+                radial-gradient(900px 600px at 5% 100%, rgba(108,155,255,.10), transparent 60%), var(--bg); }
+  .flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 70px; margin: 40px 0 10px; position: relative; }
+  .node { border: 2px solid var(--line); border-radius: 22px; padding: 30px 30px; background: rgba(19,22,27,.85); text-align: center; }
+  .node .t { font-size: 40px; font-weight: 700; } .node .d { font-size: 24px; color: var(--muted); margin-top: 8px; }
+  .node.buyer { border-color: var(--buyer); } .node.buyer .t { color: var(--buyer); }
+  .node.uw { border-color: var(--underwriter); } .node.uw .t { color: var(--underwriter); }
+  .node.miner { border-color: var(--miner); } .node.miner .t { color: var(--miner); }
+  .arrow { text-align: center; color: var(--accent); font-size: 24px; letter-spacing: .08em; }
+  .chain { margin-top: 34px; border: 2px dashed var(--accent); border-radius: 22px; padding: 26px 34px; font-size: 30px; text-align: center; }
+  .chain b { color: var(--accent); }
+  .chips { display: flex; gap: 10px; margin-left: 30px; }
+  .chip { font-size: 18px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .chip.done { color: var(--text); border-color: #3a414c; }
+  .chip.on { color: #0b0d10; background: var(--accent); border-color: var(--accent); font-weight: 700; }
   .card h1 { font-size: 120px; margin: 0 0 10px; letter-spacing: -2px; }
   .card h1 span { color: var(--accent); }
   .card h2 { font-size: 56px; margin: 0 0 30px; font-weight: 600; }
@@ -80,7 +95,8 @@
     const shown = scene.events.slice(-8).reverse();
     const s = scene.stats;
     root.innerHTML = `
-      <header><b>Inclusio</b><span class="tag">AI agents trading Bitcoin blockspace, settled by proof-of-work</span>
+      <header><b>Inclusio</b>
+        <div class="chips">${(scene.chapters || []).map((c, i) => `<span class="chip ${i < scene.chapterIndex ? "done" : i === scene.chapterIndex ? "on" : ""}">${esc(c)}</span>`).join("")}</div>
         <span class="net">${esc(scene.network)}</span></header>
       <div id="live">
         <section id="feed">${shown.map((e, i) => evRow(e, i < scene.newCount)).join("")}</section>
