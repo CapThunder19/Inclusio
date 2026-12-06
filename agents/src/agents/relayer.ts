@@ -12,7 +12,8 @@ export class RelayerAgent {
   constructor(
     readonly market: Market,
     readonly rpc: BitcoinRpc = btc,
-    readonly batchSize = 20,
+    // ~100k gas per header; 8 keeps a batch under Tachi's 1,000,000 gas limit
+    readonly batchSize = 8,
   ) {}
 
   /** Height of the highest block the relay and the Bitcoin node agree on. */
