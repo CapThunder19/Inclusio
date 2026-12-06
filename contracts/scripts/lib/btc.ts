@@ -133,7 +133,7 @@ export const stripWitness = (rawHex: string): Hex => parseTx(rawHex).legacyHex;
  */
 export function merkleProof(txidsLE: string[], index: number): Hex {
   if (index < 0 || index >= txidsLE.length) throw new Error("merkle: index out of range");
-  let level = txidsLE.map((t) => hexToBytes(t));
+  let level: Buffer[] = txidsLE.map((t) => hexToBytes(t));
   let pos = index;
   const siblings: Buffer[] = [];
   while (level.length > 1) {
@@ -148,7 +148,7 @@ export function merkleProof(txidsLE: string[], index: number): Hex {
 }
 
 export function merkleRoot(txidsLE: string[]): Hex {
-  let level = txidsLE.map((t) => hexToBytes(t));
+  let level: Buffer[] = txidsLE.map((t) => hexToBytes(t));
   if (level.length === 0) throw new Error("merkle: empty");
   while (level.length > 1) {
     if (level.length % 2 === 1) level.push(level[level.length - 1]);
