@@ -58,7 +58,7 @@ Built for ETHGlobal Agentic Markets, *Best Agentic App on Bitcoin with Tachi*.
 | **Miner** | which transactions to include: market-rate ones, plus below-market ones only when a bounty covers the shortfall | mines blocks with its tag, claims bounties with proofs |
 | **Relayer** | which headers Tachi is missing, following reorgs | submits Bitcoin headers |
 
-The buyer's and underwriter's judgment calls can be made by a language model (set `ANTHROPIC_API_KEY`, or `INCLUSIO_LLM=on`). The model only picks among allowed actions: amounts are clamped by the agent's own rules, and the SpendGuard on chain still enforces the owner's limits. Without credentials the agents use the same rule-based logic, and the dashboard shows which one decided.
+The buyer's and underwriter's judgment calls can be made by a language model (set `GEMINI_API_KEY`, free tier works, or `ANTHROPIC_API_KEY`; check with `npm run test-model`). The model only picks among allowed actions: amounts are clamped by the agent's own rules, and the SpendGuard on chain still enforces the owner's limits. Without credentials the agents use the same rule-based logic, and the dashboard shows which one decided.
 
 ---
 

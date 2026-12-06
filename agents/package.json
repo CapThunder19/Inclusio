@@ -14,7 +14,8 @@
     "dry-run": "tsx src/tools/tachi-dry-run.ts",
     "mine-once": "tsx src/tools/mine-once.ts",
     "verify-mainnet": "tsx src/tools/verify-mainnet.ts",
-    "readme": "tsx src/tools/readme.ts"
+    "readme": "tsx src/tools/readme.ts",
+    "test-model": "tsx src/tools/test-model.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
