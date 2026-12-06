@@ -44,44 +44,58 @@ const factsText = (role: string, facts: Record<string, unknown>) =>
 // Gemini (REST)
 
 const GEMINI_API = "https://generativelanguage.googleapis.com/v1beta";
-let geminiModel: string | undefined;
+let geminiModels: string[] | undefined;
 
-/** GEMINI_MODEL, or the first available "flash" model that supports generateContent. */
-async function resolveGeminiModel(key: string): Promise<string> {
-  if (geminiModel) return geminiModel;
-  if (process.env.GEMINI_MODEL) return (geminiModel = process.env.GEMINI_MODEL);
+/** GEMINI_MODEL, else the key's flash models (stable ones first), to fall through when one is busy. */
+async function geminiCandidates(key: string): Promise<string[]> {
+  if (geminiModels) return geminiModels;
+  if (process.env.GEMINI_MODEL) return (geminiModels = [process.env.GEMINI_MODEL]);
   const res = await fetch(`${GEMINI_API}/models?pageSize=200`, { headers: { "x-goog-api-key": key } });
   if (!res.ok) throw new Error(`Gemini models: HTTP ${res.status}`);
   const { models = [] } = (await res.json()) as { models?: { name: string; supportedGenerationMethods?: string[] }[] };
-  const usable = models.filter((m) => m.supportedGenerationMethods?.includes("generateContent"));
-  const pick =
-    usable.find((m) => /flash/.test(m.name) && !/lite|image|tts|audio|live|preview|exp/.test(m.name)) ??
-    usable.find((m) => /flash/.test(m.name)) ??
-    usable[0];
-  if (!pick) throw new Error("no Gemini model supports generateContent for this key");
-  return (geminiModel = pick.name.replace(/^models\//, ""));
+  const names = models
+    .filter((m) => m.supportedGenerationMethods?.includes("generateContent"))
+    .map((m) => m.name.replace(/^models\//, ""))
+    .filter((n) => /flash/.test(n) && !/image|tts|audio|live|embedding/.test(n));
+  const rank = (n: string) => (/preview|exp/.test(n) ? 2 : 0) + (/lite/.test(n) ? 1 : 0);
+  names.sort((a, b) => rank(a) - rank(b));
+  if (!names.length) throw new Error("no Gemini flash model available for this key");
+  return (geminiModels = names.slice(0, 5));
 }
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function askGemini<S extends z.ZodType>(role: string, schema: S, facts: Record<string, unknown>): Promise<z.infer<S>> {
   const key = process.env.GEMINI_API_KEY!;
-  const model = await resolveGeminiModel(key);
   const shape = JSON.stringify(z.toJSONSchema(schema));
-  const res = await fetch(`${GEMINI_API}/models/${model}:generateContent`, {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-goog-api-key": key },
-    signal: AbortSignal.timeout(30_000),
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: `${SYSTEM}\nRespond with JSON only, matching this JSON Schema: ${shape}` }] },
-      contents: [{ role: "user", parts: [{ text: factsText(role, facts) }] }],
-      generationConfig: { responseMimeType: "application/json", temperature: 0.2 },
-    }),
+  const body = JSON.stringify({
+    systemInstruction: { parts: [{ text: `${SYSTEM}\nRespond with JSON only, matching this JSON Schema: ${shape}` }] },
+    contents: [{ role: "user", parts: [{ text: factsText(role, facts) }] }],
+    generationConfig: { responseMimeType: "application/json", temperature: 0.2 },
   });
-  if (!res.ok) throw new Error(`Gemini ${model}: HTTP ${res.status} ${(await res.text()).slice(0, 160)}`);
-  const body = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
-  const text = body.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
-  const parsed = schema.safeParse(JSON.parse(text));
-  if (!parsed.success) throw new Error(`Gemini returned an invalid decision: ${parsed.error.message.slice(0, 160)}`);
-  return parsed.data;
+  let last = "";
+  for (const model of await geminiCandidates(key)) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const res = await fetch(`${GEMINI_API}/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": key },
+        signal: AbortSignal.timeout(30_000),
+        body,
+      });
+      if (res.status === 429 || res.status >= 500) {
+        last = `${model}: HTTP ${res.status}`;
+        await sleep(1500 * (attempt + 1));
+        continue; // busy or rate-limited: retry, then try the next model
+      }
+      if (!res.ok) throw new Error(`Gemini ${model}: HTTP ${res.status} ${(await res.text()).slice(0, 160)}`);
+      const out = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+      const text = out.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
+      const parsed = schema.safeParse(JSON.parse(text));
+      if (!parsed.success) throw new Error(`Gemini returned an invalid decision: ${parsed.error.message.slice(0, 160)}`);
+      return parsed.data;
+    }
+  }
+  throw new Error(`Gemini busy (${last})`);
 }
 
 // ---------------------------------------------------------------------------
